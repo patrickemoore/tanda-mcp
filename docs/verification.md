@@ -13,9 +13,9 @@ What has and has not been checked against real systems.
 | `scripts/verify_live.py` runs all 25 tools | Fake Tanda over real HTTP | pass (CI) |
 | Staff HR fields never reach tool output (fake staff carry passcode, DOB, address, bank, tax, super, licence numbers) | Fake Tanda (in-process) | pass (CI) |
 | Tools against a real Tanda account (`scripts/verify_live.py`) | my.tanda.co | not yet run |
-| Install from PyPI with `uvx tanda-mcp@0.1.1`, `--help` | PyPI | pass (manual, 2026-12-09) |
-| `.mcpb` attached to the v0.1.1 release; 0.1.1 listed in the MCP Registry | GitHub, registry API | pass (manual, 2026-12-09) |
-| Image `ghcr.io/patrickemoore/tanda-mcp:v0.1.1` published | GHCR | pass (manual, 2026-12-09) |
+| Install from PyPI with `uvx tanda-mcp@0.2.0`, lists 25 tools over stdio | PyPI | pass (manual, 2026-12-09) |
+| `.mcpb` attached to the v0.2.0 release; 0.2.0 listed in the MCP Registry | GitHub, registry API | pass (manual, 2026-12-09) |
+| Image `ghcr.io/patrickemoore/tanda-mcp:v0.2.0` published by the release workflow | GHCR | pass (CI, 2026-12-09) |
 | `uvx --from` GitHub `main.zip`, `--help` | GitHub archive | pass (manual, 2026-12-09) |
 | `uvx --from git+https://...` | GitHub | fails: uv can't read SHA-256 repos |
 | OpenTofu config: fmt, validate, tflint | Local and CI | pass |
