@@ -87,5 +87,5 @@ resource "google_cloudfunctions2_function" "killswitch" {
     retry_policy          = "RETRY_POLICY_RETRY"
     service_account_email = google_service_account.killswitch.email
   }
-  depends_on = [google_project_service.apis]
+  depends_on = [google_project_service.apis, google_project_iam_member.function_build]
 }
