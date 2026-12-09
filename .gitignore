@@ -9,3 +9,8 @@ coverage.xml
 dist/
 build/
 .env
+.terraform/
+*.tfstate
+*.tfstate.*
+.build/
+terraform.tfvars

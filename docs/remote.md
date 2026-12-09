@@ -41,6 +41,8 @@ blobs, each bound to its purpose, so the server can scale to zero and run as man
 4. Add `https://YOUR-HOST/mcp` as a custom connector in Claude (Settings → Connectors) or in
    ChatGPT (Settings → Connectors, developer mode).
 
+To host it on Google Cloud Run for free with a hard spending cap, see [deploy.md](deploy.md).
+
 ## Limits and trade-offs
 
 - **No early revocation.** Sealed tokens can't be revoked one by one; they expire. To cut everyone

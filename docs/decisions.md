@@ -42,3 +42,9 @@ Short records of choices made, and why. Newest at the bottom.
     written up in [remote.md](remote.md).
 15. **Tanda's OAuth, not tokens pasted into a form.** In remote mode each user signs in to Tanda
     directly, so the server never sees a password and Tanda's own permissions apply per user.
+16. **Google Cloud Run, OpenTofu, hard cap.** Cloud Run's always-free tier and scale to zero fit a
+    per-organisation server costing nothing. The budget kill switch detaches billing rather than just
+    alerting. GHCR images are pulled through an Artifact Registry remote repository because Cloud Run
+    only pulls from Artifact Registry or Docker Hub.
+17. **Kill-switch logic separate from Google libraries.** `infra/killswitch/logic.py` is pure Python
+    and unit-tested; `main.py` is a thin wrapper deployed with its own pinned requirements.

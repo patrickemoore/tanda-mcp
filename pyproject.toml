@@ -63,12 +63,13 @@ ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["tanda_mcp", "tests"]
+known-first-party = ["tanda_mcp", "tests", "infra"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "scripts", "docs"]
+files = ["src", "tests", "scripts", "docs", "infra"]
+exclude = ["infra/killswitch/main\\.py"]
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
@@ -84,7 +85,7 @@ fail_under = 90
 show_missing = true
 
 [tool.vulture]
-paths = ["src", "tests", "scripts", "docs"]
+paths = ["src", "tests", "scripts", "docs", "infra"]
 ignore_names = [
     "anyio_backend",
     "pytestmark",
@@ -96,11 +97,14 @@ ignore_names = [
     "exchange_refresh_token",
     "load_access_token",
     "revoke_token",
+    # Cloud Function entry point
+    "stop_billing",
 ]
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["tanda_mcp", "tests"]
+known_first_party = ["tanda_mcp", "tests", "infra"]
+extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]
 DEP004 = ["starlette", "uvicorn", "pytest"]
