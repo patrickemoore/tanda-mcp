@@ -55,6 +55,9 @@ Claude Desktop: Settings → Developer → Edit Config, then add:
 
 Restart Claude Desktop after saving.
 
+Want it in claude.ai or ChatGPT instead? Run it as a remote connector with Tanda sign-in:
+see [docs/remote.md](docs/remote.md).
+
 If your account is not on `my.tanda.co`, also set `TANDA_BASE_URL` to your region's API root,
 for example `https://eu.tanda.co/api/v2`.
 

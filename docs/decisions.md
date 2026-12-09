@@ -36,3 +36,9 @@ Short records of choices made, and why. Newest at the bottom.
     published, so Tanda is a generic cloud.
 13. **Releases are gated.** The release workflow re-runs the whole CI (lint, matrix tests, e2e,
     container smoke test) and only then publishes to PyPI, GHCR and the MCP Registry.
+14. **Remote mode is stateless.** Client registrations, authorization codes and tokens are
+    AES-GCM sealed JSON, bound to their purpose. No database means Cloud Run can scale to zero at
+    no cost. The trade-offs (no per-token revocation, codes reusable for 2 minutes behind PKCE) are
+    written up in [remote.md](remote.md).
+15. **Tanda's OAuth, not tokens pasted into a form.** In remote mode each user signs in to Tanda
+    directly, so the server never sees a password and Tanda's own permissions apply per user.

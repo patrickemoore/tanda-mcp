@@ -21,6 +21,8 @@ What it does not protect against:
   that client's model provider under their terms. Scope the token to what you're comfortable sharing.
 - **Prompt injection from Tanda data.** Free-text fields (notes, names) reach the model verbatim.
   Since the server is read-only, the worst outcome is a misleading answer, not a changed record.
+- **Remote mode token lifetime.** In `--remote` mode access tokens last an hour and refresh tokens
+  30 days, and they can't be revoked individually (see [remote.md](remote.md)).
 - **Network exposure in `--http` mode.** HTTP mode has no authentication. It binds to `127.0.0.1` by
   default and prints a warning if you bind anywhere else.
 

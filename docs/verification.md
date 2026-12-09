@@ -7,5 +7,7 @@ What has and has not been checked against real systems.
 | All tools, error mapping, path validation | Fake Tanda (in-process) | pass (CI) |
 | `tanda-mcp` over stdio, bad token handling | Fake Tanda over real HTTP | pass (CI) |
 | Streamable HTTP answers `initialize` | Local run and Docker image | pass (CI) |
+| Remote OAuth flow (register, PKCE, Tanda callback, refresh, tool call) | Fake Tanda OAuth, in-process | pass (CI) |
+| Remote OAuth against Tanda's real OAuth | my.tanda.co | not yet run |
 | Tools against a real Tanda account | my.tanda.co | not yet run |
 | Install from PyPI with `uvx tanda-mcp` | PyPI | not yet published |

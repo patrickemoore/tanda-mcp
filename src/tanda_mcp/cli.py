@@ -4,7 +4,11 @@ import argparse
 import sys
 from collections.abc import Sequence
 
+from mcp.server.mcpserver import MCPServer
+
 from tanda_mcp.config import ConfigError, load_settings
+from tanda_mcp.remote.app import build_remote_server
+from tanda_mcp.remote.settings import load_remote_settings
 from tanda_mcp.server import build_server
 from tanda_mcp.tanda import TandaClient
 
@@ -21,6 +25,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--http", action="store_true", help="serve streamable HTTP instead of stdio")
     parser.add_argument("--host", default="127.0.0.1", help="HTTP bind address (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="HTTP port (default 8000)")
+    parser.add_argument("--remote", action="store_true", help="HTTP with OAuth sign-in via Tanda (see docs/remote.md)")
     return parser.parse_args(argv)
 
 
@@ -28,13 +33,21 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Load settings from the environment and run the server."""
     args = parse_args(argv)
     try:
-        settings = load_settings()
+        server = _server(remote=args.remote)
     except ConfigError as exc:
         sys.exit(f"tanda-mcp: {exc}")
-    server = build_server(lambda: TandaClient(settings))
-    if args.http:
+    if args.remote:
+        server.run("streamable-http", host=args.host, port=args.port, stateless_http=True)
+    elif args.http:
         if args.host not in LOOPBACK:
             print(EXPOSED_WARNING, file=sys.stderr)  # noqa: T201
         server.run("streamable-http", host=args.host, port=args.port)
     else:
         server.run()
+
+
+def _server(*, remote: bool) -> MCPServer[TandaClient]:
+    if remote:
+        return build_remote_server(load_remote_settings())
+    settings = load_settings()
+    return build_server(lambda: TandaClient(settings))
