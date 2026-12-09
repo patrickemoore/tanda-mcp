@@ -1,0 +1,4 @@
+project_id          = "my-tanda-mcp"
+billing_account     = "000000-000000-000000"
+tanda_client_id     = "from my.tanda.co/api/oauth/applications"
+tanda_client_secret = "from my.tanda.co/api/oauth/applications"

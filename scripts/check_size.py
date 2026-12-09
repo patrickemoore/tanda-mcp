@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 MAX_FILE, MAX_FUNC = 100, 20
-ROOTS = ("src", "tests", "scripts", "docs")
+ROOTS = ("src", "tests", "scripts", "docs", "infra")
 
 
 def problems(path: Path) -> list[str]:
