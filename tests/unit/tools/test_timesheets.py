@@ -19,3 +19,11 @@ async def test_get_timesheets(mcp_client: Client) -> None:
 
 async def test_list_clockins(mcp_client: Client) -> None:
     assert (await call(mcp_client, "list_clockins", {**RANGE, "user_id": 1}))[0]["type"] == "start"
+
+
+async def test_list_clockins_by_device(mcp_client: Client) -> None:
+    assert (await call(mcp_client, "list_clockins", {**RANGE, "device_id": 7}))[0]["id"] == 55
+
+
+async def test_list_clockins_needs_user_or_device(mcp_client: Client) -> None:
+    assert "user_id or device_id" in await call(mcp_client, "list_clockins", RANGE)

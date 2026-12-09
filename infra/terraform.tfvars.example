@@ -2,3 +2,7 @@ project_id          = "my-tanda-mcp"
 billing_account     = "000000-000000-000000"
 tanda_client_id     = "from my.tanda.co/api/oauth/applications"
 tanda_client_secret = "from my.tanda.co/api/oauth/applications"
+
+# The budget must use the billing account's currency, e.g. CHF 0.8 for roughly USD 1.
+# budget_amount   = 0.8
+# budget_currency = "CHF"

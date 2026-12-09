@@ -13,8 +13,9 @@ resource "google_billing_budget" "cap" {
   }
   amount {
     specified_amount {
-      currency_code = "USD"
-      units         = tostring(var.budget_usd)
+      currency_code = var.budget_currency
+      units         = tostring(floor(var.budget_amount))
+      nanos         = floor((var.budget_amount - floor(var.budget_amount)) * 1e9)
     }
   }
   threshold_rules {

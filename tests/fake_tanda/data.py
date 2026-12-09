@@ -32,8 +32,10 @@ LEAVE: list[dict[str, Any]] = [
     },
 ]
 BALANCES: list[dict[str, Any]] = [{"user_id": 3, "leave_type": "Annual Leave", "hours": 61.2}]
-UNAVAILABILITY: list[dict[str, Any]] = [{"id": 40, "user_id": 2, "start": 1772575200, "finish": 1772604000}]
-CLOCKINS: list[dict[str, Any]] = [{"id": 55, "user_id": 1, "time": 1772402700, "type": "start"}]
+AVAILABILITY: list[dict[str, Any]] = [
+    {"user_id": 2, "availability": [{"date": "2026-03-04", "time_blocks": [{"start": "09:00", "finish": "13:00"}]}]},
+]
+CLOCKINS: list[dict[str, Any]] = [{"id": 55, "user_id": 1, "device_id": 7, "time": 1772402700, "type": "start"}]
 ROSTER: dict[str, Any] = {"id": 80, "start": "2026-03-02", "finish": "2026-03-08", "schedules": SCHEDULES}
 TIMESHEETS: list[dict[str, Any]] = [
     {"id": 60, "user_id": 1, "start": "2026-03-02", "status": "pending", "shifts": SHIFTS}

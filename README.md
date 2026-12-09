@@ -9,8 +9,9 @@ It runs on your own machine with your own Tanda API token. It only ever sends `G
 cannot change anything in Tanda. There is no hosted service in the middle.
 
 > **Status: 0.1.0, early.** Everything is tested against a fake Tanda API in CI, but it has not
-> yet been run against a real Tanda account. What has and hasn't been checked is in
-> [docs/verification.md](docs/verification.md).
+> yet been run against a real Tanda account. Fixes from checking the tools against Tanda's API spec
+> (such as `list_availability`) are on `main` and not yet released. What has and hasn't been checked
+> is in [docs/verification.md](docs/verification.md).
 
 <p align="center"><img src="docs/architecture.svg" alt="MCP client talks to tanda-mcp on your computer over stdio; tanda-mcp sends HTTPS GET requests to the Tanda API using your TANDA_TOKEN" width="760"></p>
 
@@ -19,10 +20,10 @@ cannot change anything in Tanda. There is no hosted service in the middle.
 - "Who's rostered in the kitchen next week?"
 - "Compare scheduled and worked hours for Jordan in March."
 - "Who has more than 80 hours of annual leave banked?"
-- "Is anyone unavailable on Saturday?"
+- "Who is available to work on Saturday?"
 
 There are 17 read-only tools: `who_am_i`, `list_users`, `get_user`, `list_departments`,
-`list_locations`, `list_qualifications`, `get_roster`, `list_schedules`, `list_unavailability`,
+`list_locations`, `list_qualifications`, `get_roster`, `list_schedules`, `list_availability`,
 `list_shifts`, `get_timesheets`, `list_clockins`, `list_leave`, `list_leave_balances`, `search`,
 `fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in [docs/tools.md](docs/tools.md).
 
