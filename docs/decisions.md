@@ -6,8 +6,8 @@ Short records of choices made, and why. Newest at the bottom.
    and streamable HTTP. Installs with one `uvx` command, no global installs.
 2. **Self-hosted per user, not a shared service.** Each person runs the server with their own Tanda
    token. No one else ever holds a customer's workforce data or credentials, and it costs nothing
-   to operate. A remote mode for ChatGPT and claude.ai connectors is on the
-   [roadmap](roadmap.md), still deployed per organisation.
+   to operate. Remote mode for ChatGPT and claude.ai connectors (decision 14 onwards) keeps
+   this: each organisation deploys its own instance.
 3. **Read-only by construction.** The HTTP client only has `get()`. Write tools (approve leave,
    publish rosters) would need a different safety story and are out of scope for 0.x.
 4. **Raw JSON out, as a single text block.** MCP tools should return data and let the model
@@ -52,3 +52,6 @@ Short records of choices made, and why. Newest at the bottom.
     deep link for custom servers, so the one-click option is an MCPB bundle attached to each release.
     It uses the `uv` server type, so Claude Desktop supplies Python and dependencies from `uv.lock`.
     The release also lists the bundle in the MCP Registry next to the PyPI package.
+19. **SHA-256 Git objects, so pre-release installs use the zip archive.** uv can't fetch from a
+    SHA-256 repository (`mismatched algorithms`), so `uvx --from git+...` fails. GitHub's
+    `archive/refs/heads/main.zip` works with plain `uvx --from` until 0.1.0 is on PyPI.

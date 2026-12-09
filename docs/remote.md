@@ -38,6 +38,8 @@ blobs, each bound to its purpose, so the server can scale to zero and run as man
    uvx tanda-mcp --remote --host 0.0.0.0 --port 8080
    ```
 
+   (Before 0.1.0 is on PyPI, use the `--from` form in [setup.md](setup.md#before-010-is-released).)
+
 4. Add `https://YOUR-HOST/mcp` as a custom connector in Claude (Settings → Connectors) or in
    ChatGPT (Settings → Connectors, developer mode).
 

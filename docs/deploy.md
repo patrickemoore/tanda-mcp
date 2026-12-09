@@ -3,6 +3,10 @@
 `infra/` is an OpenTofu configuration that runs `tanda-mcp --remote` on Cloud Run with a hard
 spending cap. It is meant for one organisation, in a Google Cloud project used only for this.
 
+It has passed `tofu validate` and tflint but has **not yet been applied to a real Google Cloud
+project**, and it pulls the image that the 0.1.0 release publishes to GHCR, so it can't work
+before that release exists.
+
 ## What it creates
 
 | Resource | Why | Expected cost |

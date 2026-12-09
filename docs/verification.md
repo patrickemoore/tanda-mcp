@@ -11,6 +11,8 @@ What has and has not been checked against real systems.
 | Remote OAuth against Tanda's real OAuth | my.tanda.co | not yet run |
 | Tools against a real Tanda account | my.tanda.co | not yet run |
 | Install from PyPI with `uvx tanda-mcp` | PyPI | not yet published |
+| `uvx --from` GitHub `main.zip`, `--help` | GitHub archive | pass (manual, 2026-12-09) |
+| `uvx --from git+https://...` | GitHub | fails: uv can't read SHA-256 repos |
 | OpenTofu config: fmt, validate, tflint | Local and CI | pass |
 | `tofu apply` to a real GCP project, kill switch fired | Google Cloud | not yet run |
 | `.mcpb` bundle unpacks and answers `initialize` via `uv run` | Local and CI | pass |
