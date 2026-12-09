@@ -8,6 +8,11 @@ An [MCP](https://modelcontextprotocol.io) server that lets Claude (or any MCP cl
 It runs on your own machine with your own Tanda API token. It only ever sends `GET` requests, so it
 cannot change anything in Tanda. There is no hosted service in the middle.
 
+> **Status: pre-release.** Everything is tested against a fake Tanda API in CI, but nothing has
+> been run against a real Tanda account yet, and 0.1.0 is not on PyPI yet. Until it is, use the
+> "from GitHub" commands below. What has and hasn't been checked is in
+> [docs/verification.md](docs/verification.md).
+
 <p align="center"><img src="docs/architecture.svg" alt="MCP client talks to tanda-mcp on your computer over stdio; tanda-mcp sends HTTPS GET requests to the Tanda API using your TANDA_TOKEN" width="760"></p>
 
 ## What you can ask
@@ -29,26 +34,25 @@ There are 17 read-only tools: `who_am_i`, `list_users`, `get_user`, `list_depart
 **New Token**, tick the read scopes you want (see [docs/tools.md](docs/tools.md#scopes)), save,
 and copy the token. Tanda only shows it once.
 
-**2. Add it to Claude.**
+**2. Add it to Claude.** You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-Claude Desktop: download
-[tanda-mcp.mcpb](https://github.com/patrickemoore/tanda-mcp/releases/latest/download/tanda-mcp.mcpb),
-open it (or drag it onto Settings → Extensions), click **Install** and paste your token. Nothing
-else to install.
-
-Claude Code (needs [uv](https://docs.astral.sh/uv/getting-started/installation/)):
+Claude Code:
 
 ```sh
-claude mcp add tanda --env TANDA_TOKEN=paste-token-here -- uvx tanda-mcp
+claude mcp add tanda --env TANDA_TOKEN=paste-token-here -- \
+  uvx --from https://github.com/patrickemoore/tanda-mcp/archive/refs/heads/main.zip tanda-mcp
 ```
 
-Other MCP clients: run `uvx tanda-mcp` with `TANDA_TOKEN` set; see [docs/setup.md](docs/setup.md).
+Claude Desktop or any client with a JSON config: see [docs/setup.md](docs/setup.md).
+
+Once 0.1.0 is released the command shortens to `uvx tanda-mcp`, and Claude Desktop gets a
+one-click `tanda-mcp.mcpb` extension on the releases page.
 
 Want it in claude.ai or ChatGPT instead? Run it as a remote connector with Tanda sign-in:
 see [docs/remote.md](docs/remote.md).
 
-If your account is not on `my.tanda.co`, also set `TANDA_BASE_URL` to your region's API root,
-for example `https://eu.tanda.co/api/v2`.
+If you sign in to Tanda somewhere other than `my.tanda.co`, also set `TANDA_BASE_URL` to that
+host followed by `/api/v2`.
 
 ## Check it works
 
@@ -58,11 +62,9 @@ and organisation. If the token is wrong you'll see a clear `401` message instead
 Without an AI client, the MCP Inspector shows the tools and lets you call them by hand:
 
 ```sh
-npx @modelcontextprotocol/inspector -e TANDA_TOKEN=paste-token-here uvx tanda-mcp
+npx @modelcontextprotocol/inspector -e TANDA_TOKEN=paste-token-here \
+  uvx --from https://github.com/patrickemoore/tanda-mcp/archive/refs/heads/main.zip tanda-mcp
 ```
-
-The server is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
-`io.github.patrickemoore/tanda-mcp`.
 
 ## Security
 

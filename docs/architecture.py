@@ -7,9 +7,9 @@ import base64
 from pathlib import Path
 
 HERE = Path(__file__).parent
-ICON, W, H = 64, 760, 290
+ICON, W, H = 64, 760, 280
 ROW, SUB = 84, 222  # icon centre lines for the main row and the support row
-COLS = (130, 380, 630)  # icon centre x for client, server, Tanda
+COLS = (150, 400, 650)  # icon centre x for client, server, Tanda
 INK, MUTED, LINE = "#1f2937", "#6b7280", "#9ca3af"
 CLOUD = "M18 50a14 14 0 0 1 2-27.8A20 20 0 0 1 58 18a16 16 0 0 1 -2 32z"  # 64x64 generic cloud
 KEY = "M6 32a12 12 0 1 0 24 0a12 12 0 1 0-24 0zM14 32a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM30 29h28v13h-5v-7h-4v5h-5v-5h-14z"
@@ -54,8 +54,8 @@ def nodes() -> list[str]:
         path(CLOUD, tanda, ROW, fill="#e0f2fe"),
         label("Tanda API v2", tanda, ROW + gap),
         label("my.tanda.co", tanda, ROW + gap + 18, size=12, colour=MUTED),
-        path(KEY, server, SUB, fill="#fef3c7"),
-        label("TANDA_TOKEN", server + ICON // 2 + 62, SUB + 5, size=13),
+        path(KEY, server + 14, SUB, fill="#fef3c7"),
+        label("TANDA_TOKEN", server + ICON // 2 + 80, SUB + 5, size=13),
     ]
 
 
@@ -64,7 +64,7 @@ def connectors() -> list[str]:
     client, server, tanda = COLS
     pad = ICON // 2 + 14
     top = ROW + ICON // 2 + 52
-    tree = f"M{server} {top} V{SUB - ICON // 2 - 8}"
+    tree = f"M{server} {top} V{SUB - 10}"
     return [
         arrow(client + pad, server - pad, "stdio or HTTP"),
         arrow(server + pad, tanda - pad, "HTTPS GET only"),

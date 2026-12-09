@@ -12,5 +12,5 @@
 - The server acts as an OAuth authorization server for MCP clients and delegates sign-in to Tanda's
   own OAuth (`/api/oauth/authorize`, `/api/oauth/token`), so each user's Tanda permissions apply.
 - Deployed per organisation on Google Cloud Run (scale to zero, max one instance), defined in
-  OpenTofu, with a budget alert wired to a function that detaches billing at the limit.
+  OpenTofu, with a budget wired to a function that detaches billing at the limit.
 - Target cost USD 0/month on the always-free tier.

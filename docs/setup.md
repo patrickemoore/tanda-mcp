@@ -1,6 +1,18 @@
 # Setup options and how long they take
 
-## Claude Desktop extension (recommended)
+## Before 0.1.0 is released
+
+Nothing is on PyPI yet and there is no release to download. Wherever these docs say
+`uvx tanda-mcp`, use this instead:
+
+```sh
+uvx --from https://github.com/patrickemoore/tanda-mcp/archive/refs/heads/main.zip tanda-mcp
+```
+
+`uvx --from git+https://github.com/...` does not work: the repository uses Git's SHA-256 object
+format, which uv's Git fetch can't read yet. The zip archive avoids Git entirely.
+
+## Claude Desktop extension (after release)
 
 Download `tanda-mcp.mcpb` from the [latest release](https://github.com/patrickemoore/tanda-mcp/releases/latest),
 open it, click **Install**, paste your Tanda token. Claude Desktop runs it with its built-in `uv`, so
@@ -13,14 +25,20 @@ there is nothing else to install. The token is stored by Claude Desktop as a sen
   "mcpServers": {
     "tanda": {
       "command": "uvx",
-      "args": ["tanda-mcp"],
+      "args": [
+        "--from",
+        "https://github.com/patrickemoore/tanda-mcp/archive/refs/heads/main.zip",
+        "tanda-mcp"
+      ],
       "env": { "TANDA_TOKEN": "paste-token-here" }
     }
   }
 }
 ```
 
-Set `TANDA_BASE_URL` too if your account is not on `my.tanda.co`.
+After release, `args` becomes `["tanda-mcp"]`. Set `TANDA_BASE_URL` too if your account is not
+on `my.tanda.co`. Claude Desktop's config file is in Settings → Developer → Edit Config; restart
+Claude Desktop after saving.
 
 ## Steps compared
 
