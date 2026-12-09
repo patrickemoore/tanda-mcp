@@ -10,7 +10,8 @@ What has and has not been checked against real systems.
 | Remote OAuth flow (register, PKCE, Tanda callback, refresh, tool call) | Fake Tanda OAuth, in-process | pass (CI) |
 | Remote OAuth against Tanda's real OAuth | my.tanda.co | not yet run |
 | Endpoints, parameters, required params and scopes of every tool | Tanda's published OpenAPI spec (2026-12-09) | pass after fixes below |
-| `scripts/verify_live.py` runs all 17 tools | Fake Tanda over real HTTP | pass (CI) |
+| `scripts/verify_live.py` runs all 25 tools | Fake Tanda over real HTTP | pass (CI) |
+| Staff HR fields never reach tool output (fake staff carry passcode, DOB, address, bank, tax, super, licence numbers) | Fake Tanda (in-process) | pass (CI) |
 | Tools against a real Tanda account (`scripts/verify_live.py`) | my.tanda.co | not yet run |
 | Install from PyPI with `uvx tanda-mcp@0.1.1`, `--help` | PyPI | pass (manual, 2026-12-09) |
 | `.mcpb` attached to the v0.1.1 release; 0.1.1 listed in the MCP Registry | GitHub, registry API | pass (manual, 2026-12-09) |
@@ -37,6 +38,19 @@ Each tool's path, query parameters, required parameters and `security` scope wer
 - Error hints for `400` (bad parameters) and `402` (account locked for billing).
 
 The fake Tanda now rejects calls missing the parameters the spec marks as required.
+
+### 0.2.0 additions (checked 2026-12-09)
+
+New tools and filters were checked against the same spec before writing them: `GET /users`
+(`location_id`, `show_inactive`), `/schedules` (`location_id`, `include_names`, `show_costs`),
+`/shifts` and `/timesheets/on/{date}` (`report_location_id`, `include_names`, `show_costs`),
+`/timesheets/for/{user_id}/on/{date}`, `/schedules/{id}`, `/shifts/{id}`, `/timesheets/{id}`,
+`/leave/{id}`, `/departments` (`location_id`), `/custom_events` (`from`, `to` required) and
+`/rosters/sales_targets/{day|week}/{date}`. The staff field names in the privacy filter come from
+the spec's user schema. Tanda has no leave status parameter, so `list_leave` filters by status
+itself, and no department filter on users, schedules or shifts, so those filter on
+`department_ids` / `department_id`. The spec has no endpoint to list timesheets or rosters over a
+range, so those stay "on a day".
 
 ## Running the live check
 

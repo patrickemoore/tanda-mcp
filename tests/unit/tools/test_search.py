@@ -17,14 +17,18 @@ async def test_search_matches_names_case_insensitively(mcp_client: Client) -> No
 
 async def test_search_across_kinds(mcp_client: Client) -> None:
     ids = [r["id"] for r in (await call(mcp_client, "search", {"query": "e"}))["results"]]
-    assert ids == ["user:1", "user:2", "user:3", "department:10", "department:11", "location:100"]
+    assert ids == ["user:1", "user:2", "user:3", "department:10", "department:11", "location:100", "location:101"]
 
 
 async def test_fetch_returns_record_text(mcp_client: Client) -> None:
     doc = await call(mcp_client, "fetch", {"id": "user:3"})
     assert doc["title"] == "Sam Placeholder"
-    assert json.loads(doc["text"])["email"] == "sam@example.com"
+    assert json.loads(doc["text"]) == {"id": 3, "name": "Sam Placeholder", "department_ids": [12], "active": False}
     assert doc["metadata"] == {"kind": "user"}
+
+
+async def test_fetch_department(mcp_client: Client) -> None:
+    assert json.loads((await call(mcp_client, "fetch", {"id": "department:12"}))["text"])["name"] == "Bar"
 
 
 @pytest.mark.parametrize("bad", ["user:abc", "shift:1", "nothing"])

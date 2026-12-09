@@ -19,6 +19,20 @@ async def test_list_schedules_filters_by_user(mcp_client: Client) -> None:
     assert [r["id"] for r in rows] == [901]
 
 
+async def test_list_schedules_adds_names_and_filters_by_team(mcp_client: Client) -> None:
+    rows = await call(mcp_client, "list_schedules", {**RANGE, "department_id": 11})
+    assert [(r["id"], r["user_name"]) for r in rows] == [(901, "Jordan Test")]
+
+
+async def test_list_schedules_without_names(mcp_client: Client) -> None:
+    rows = await call(mcp_client, "list_schedules", {**RANGE, "include_names": False, "show_costs": True})
+    assert "user_name" not in rows[0]
+
+
+async def test_get_schedule(mcp_client: Client) -> None:
+    assert (await call(mcp_client, "get_schedule", {"schedule_id": 900}))["user_id"] == 1
+
+
 async def test_get_roster_when_none_exists(mcp_client: Client) -> None:
     assert await call(mcp_client, "get_roster", {"day": "2030-01-01"}) is None
 

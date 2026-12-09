@@ -14,7 +14,8 @@ INSTRUCTIONS = """\
 Read-only access to one Tanda (workforce management) account.
 Start with who_am_i to learn the organisation. Staff are identified by numeric user ids;
 use list_users or search to find them. Dates are YYYY-MM-DD in the organisation's time zone.
-Tools return Tanda's JSON as-is; summarise it for the user rather than repeating it.
+Use list_staff_names to put names on user ids. Staff personal and HR details are not available.
+Tools return Tanda's JSON; summarise it for the user rather than repeating it.
 """
 
 ClientFactory = Callable[[], TandaClient]

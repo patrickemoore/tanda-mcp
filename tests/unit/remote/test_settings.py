@@ -43,3 +43,8 @@ def test_reads_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name, value in ENV.items():
         monkeypatch.setenv(name, value)
     assert load_remote_settings().client_id == "id"
+
+
+def test_refuses_financial_scope() -> None:
+    with pytest.raises(ConfigError, match="financial"):
+        load_remote_settings(ENV | {"TANDA_SCOPES": "me user financial"})

@@ -44,7 +44,7 @@ async def test_stdio_server_answers_real_tool_calls(fake_url: str) -> None:
     env = {"TANDA_TOKEN": TOKEN, "TANDA_BASE_URL": fake_url}
     params = StdioServerParameters(command=sys.executable, args=["-m", "tanda_mcp"], env=env)
     async with Client(params) as client:
-        assert len((await client.list_tools()).tools) == 17
+        assert len((await client.list_tools()).tools) == 25
         assert (await call(client, "who_am_i"))["name"] == "Alex Sample"
         rows = await call(client, "list_schedules", {"from_date": "2026-03-02", "to_date": "2026-03-08"})
         assert len(rows) == 2
@@ -63,4 +63,4 @@ def test_verify_live_script_passes_against_fake(fake_url: str) -> None:
     script = ROOT / "scripts" / "verify_live.py"
     done = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, check=False)  # noqa: S603
     assert done.returncode == 0, done.stdout + done.stderr
-    assert done.stdout.count("| pass |") == 17
+    assert done.stdout.count("| pass |") == 25

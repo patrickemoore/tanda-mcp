@@ -12,6 +12,13 @@ def test_defaults_to_stdio_on_localhost() -> None:
     assert (args.http, args.host, args.port) == (False, "127.0.0.1", 8000)
 
 
+def test_exits_when_user_fields_name_hr_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TANDA_TOKEN", "t")
+    monkeypatch.setenv("TANDA_USER_FIELDS", "passcode")
+    with pytest.raises(SystemExit, match="TANDA_USER_FIELDS may not include passcode"):
+        cli.main([])
+
+
 def test_exits_with_message_without_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("TANDA_TOKEN", raising=False)
     with pytest.raises(SystemExit, match="TANDA_TOKEN is not set"):

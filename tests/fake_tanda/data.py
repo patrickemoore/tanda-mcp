@@ -2,17 +2,30 @@
 
 from typing import Any
 
-ME: dict[str, Any] = {"id": 1, "name": "Alex Sample", "organisation": "Example Cafe Pty Ltd", "permissions": ["admin"]}
+ME: dict[str, Any] = {
+    "id": 1,
+    "name": "Alex Sample",
+    "organisation": "Example Cafe Pty Ltd",
+    "permissions": ["admin"],
+    "passcode": "1",
+}
+HR = {"passcode": "1234", "date_of_birth": "1990-01-01", "address": {"street_line_one": "1 Example St"}}
+PAY = {"bank_details": {"bsb": "000-000"}, "tax_declaration": {"tax_file_number": "000"}, "super_fund": {"id": 1}}
+QUALS = [{"id": 8, "qualification_id": 5, "license_number": "X1", "expires": "2027-01-01", "image": "scan.png"}]
 USERS: list[dict[str, Any]] = [
-    {"id": 1, "name": "Alex Sample", "department_ids": [10], "email": "alex@example.com", "hourly_rate": 31.5},
-    {"id": 2, "name": "Jordan Test", "department_ids": [10, 11], "email": "jordan@example.com", "hourly_rate": 28.0},
-    {"id": 3, "name": "Sam Placeholder", "department_ids": [11], "email": "sam@example.com", "hourly_rate": 26.25},
+    {"id": 1, "name": "Alex Sample", "department_ids": [10], "email": "alex@example.com", "hourly_rate": 31.5, **HR},
+    {"id": 2, "name": "Jordan Test", "department_ids": [10, 11], "email": "j@example.com", "qualifications": QUALS},
+    {"id": 3, "name": "Sam Placeholder", "department_ids": [12], "active": False, "hourly_rate": 26.25, **PAY},
 ]
 DEPARTMENTS: list[dict[str, Any]] = [
     {"id": 10, "name": "Kitchen", "location_id": 100, "staff": [1, 2]},
-    {"id": 11, "name": "Front of House", "location_id": 100, "staff": [2, 3]},
+    {"id": 11, "name": "Front of House", "location_id": 100, "staff": [2]},
+    {"id": 12, "name": "Bar", "location_id": 101, "staff": [3]},
 ]
-LOCATIONS: list[dict[str, Any]] = [{"id": 100, "name": "Example Street Store", "short_name": "EXS"}]
+LOCATIONS: list[dict[str, Any]] = [
+    {"id": 100, "name": "Example Street Store", "short_name": "EXS", "address": "1 Example Street"},
+    {"id": 101, "name": "Sample Lane Bar", "short_name": "SLB"},
+]
 QUALIFICATIONS: list[dict[str, Any]] = [{"id": 5, "name": "Food Safety Supervisor", "maximum_hours": None}]
 SCHEDULES: list[dict[str, Any]] = [
     {"id": 900, "user_id": 1, "date": "2026-03-02", "start": 1772402400, "finish": 1772431200, "department_id": 10},
@@ -41,3 +54,5 @@ TIMESHEETS: list[dict[str, Any]] = [
     {"id": 60, "user_id": 1, "start": "2026-03-02", "status": "pending", "shifts": SHIFTS}
 ]
 LEAVE_TYPES: list[str] = ["Annual Leave", "Personal/Carer's Leave"]
+CUSTOM_EVENTS: list[dict[str, Any]] = [{"id": 40, "name": "Public holiday", "date": "2026-03-09"}]
+SALES_TARGETS: dict[str, Any] = {"type": "week", "date": "2026-03-02", "target": 12000}

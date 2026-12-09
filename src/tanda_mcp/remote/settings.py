@@ -6,7 +6,9 @@ import os
 from dataclasses import dataclass
 
 from tanda_mcp.config import ConfigError
+from tanda_mcp.privacy import check_scopes
 
+DEFAULT_SCOPES = "me user department roster timesheet leave unavailability qualifications device"
 REQUIRED = ("PUBLIC_URL", "TANDA_CLIENT_ID", "TANDA_CLIENT_SECRET", "SEAL_KEY")
 
 
@@ -19,7 +21,7 @@ class RemoteSettings:
     client_secret: str
     seal_key: bytes
     tanda_url: str = "https://my.tanda.co"
-    scopes: str = "me user department roster timesheet leave unavailability qualifications device"
+    scopes: str = DEFAULT_SCOPES
 
     def __repr__(self) -> str:
         """Never print secrets."""
@@ -39,6 +41,7 @@ def load_remote_settings(env: dict[str, str] | None = None) -> RemoteSettings:
         msg = f"remote mode needs {', '.join(missing)}"
         raise ConfigError(msg)
     extra = {k: values[v] for k, v in (("tanda_url", "TANDA_URL"), ("scopes", "TANDA_SCOPES")) if values.get(v)}
+    check_scopes(extra.get("scopes", DEFAULT_SCOPES))
     return RemoteSettings(
         public_url=values["PUBLIC_URL"].rstrip("/"),
         client_id=values["TANDA_CLIENT_ID"],

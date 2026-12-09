@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "tanda-mcp",
   "display_name": "Tanda",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Read-only access to your Tanda workforce data: staff, rosters, timesheets and leave.",
   "long_description": "Runs on your computer with your own Tanda API token. Only sends GET requests, so it cannot change anything in Tanda.",
   "author": { "name": "Patrick Moore", "url": "https://github.com/patrickemoore" },
