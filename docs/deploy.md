@@ -4,8 +4,7 @@
 spending cap. It is meant for one organisation, in a Google Cloud project used only for this.
 
 It has passed `tofu validate` and tflint but has **not yet been applied to a real Google Cloud
-project**, and it pulls the image that the 0.1.0 release publishes to GHCR, so it can't work
-before that release exists.
+project**. It pulls the image the release publishes to GHCR.
 
 ## What it creates
 

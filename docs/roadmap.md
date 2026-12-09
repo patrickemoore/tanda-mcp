@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 70% | Tanda client and 17 read-only tools, stdio, `uvx` install | done |
 | 80% | Unit + end-to-end tests against a fake Tanda, CI on three OSes, README setup | done |
-| 90% | Live verification against a real Tanda account; 0.1.0 on PyPI, GHCR and the MCP Registry | in progress |
+| 90% | 0.1.0 on PyPI, GHCR and the MCP Registry (done); live verification against a real Tanda account (not yet) | in progress |
 | 100% | Remote mode for ChatGPT and claude.ai connectors (streamable HTTP, OAuth 2.1 with PKCE and dynamic client registration, proxied to Tanda's OAuth): code done, see [remote.md](remote.md). Cloud Run deploy with OpenTofu and a hard spending cap: written and validated, see [deploy.md](deploy.md); not yet applied to a real project | in progress |
 
 ## Remote mode plan
