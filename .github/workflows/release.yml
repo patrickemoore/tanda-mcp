@@ -58,7 +58,13 @@ jobs:
           name: bundle
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" tanda-mcp.mcpb --repo "$GITHUB_REPOSITORY" --generate-notes
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" tanda-mcp.mcpb --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" tanda-mcp.mcpb --generate-notes
+          fi
 
   image:
     needs: ci
