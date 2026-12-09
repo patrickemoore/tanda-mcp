@@ -8,10 +8,9 @@ An [MCP](https://modelcontextprotocol.io) server that lets Claude (or any MCP cl
 It runs on your own machine with your own Tanda API token. It only ever sends `GET` requests, so it
 cannot change anything in Tanda. There is no hosted service in the middle.
 
-> **Status: 0.1.0, early.** Everything is tested against a fake Tanda API in CI, but it has not
-> yet been run against a real Tanda account. Fixes from checking the tools against Tanda's API spec
-> (such as `list_availability`) are on `main` and not yet released. What has and hasn't been checked
-> is in [docs/verification.md](docs/verification.md).
+> **Status: 0.1.1, early.** Everything is tested against a fake Tanda API in CI and checked against
+> Tanda's published API spec, but it has not yet been run against a real Tanda account. What has
+> and hasn't been checked is in [docs/verification.md](docs/verification.md).
 
 <p align="center"><img src="docs/architecture.svg" alt="MCP client talks to tanda-mcp on your computer over stdio; tanda-mcp sends HTTPS GET requests to the Tanda API using your TANDA_TOKEN" width="760"></p>
 
