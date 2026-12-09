@@ -14,7 +14,7 @@ before that release exists.
 | Cloud Run service, 0–1 instances, 512 MiB | the MCP server | free tier (2M requests/month) |
 | Artifact Registry remote repo for `ghcr.io` | Cloud Run can't pull from GHCR directly | free tier (0.5 GB), keeps 2 versions |
 | Secret Manager: Tanda client secret, sealing key | secrets out of env files | free tier (6 versions) |
-| Budget → Pub/Sub → `billing-killswitch` function | hard stop at `budget_usd` (default USD 1) | free tier |
+| Budget → Pub/Sub → `billing-killswitch` function | hard stop at `budget_amount` (default 1, in `budget_currency`) | free tier |
 
 Target: USD 0 a month. Use `us-central1`, `us-east1` or `us-west1` for Cloud Run's always-free tier.
 
