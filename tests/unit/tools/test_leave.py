@@ -15,3 +15,7 @@ async def test_list_leave(mcp_client: Client) -> None:
 
 async def test_list_leave_balances(mcp_client: Client) -> None:
     assert (await call(mcp_client, "list_leave_balances", {"user_ids": [3]}))[0]["hours"] == 61.2
+
+
+async def test_list_leave_balances_needs_users(mcp_client: Client) -> None:
+    assert (await mcp_client.call_tool("list_leave_balances", {"user_ids": []})).is_error

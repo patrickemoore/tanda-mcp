@@ -37,7 +37,7 @@ class TandaClient:
             raise TandaError(0, f"Could not reach Tanda: {type(exc).__name__}") from exc
         if response.is_error:
             raise from_response(response)
-        return response.json()
+        return response.json() if response.content else None  # 204: e.g. no roster on that date
 
     def for_token(self, token: str) -> "TandaClient":
         """Return a view that shares connections but calls Tanda as another user."""

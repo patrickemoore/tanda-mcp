@@ -16,7 +16,10 @@ async def list_schedules(ctx: Ctx, from_date: From, to_date: To, user_ids: UserI
     return await get(ctx, "schedules", params)
 
 
-async def list_unavailability(ctx: Ctx, from_date: From, to_date: To, user_ids: UserIds = None) -> TextContent:
-    """List times staff have said they are unavailable to work."""
+async def list_availability(ctx: Ctx, from_date: From, to_date: To, user_ids: UserIds = None) -> TextContent:
+    """Return each staff member's day-by-day available hours (Tanda's effective availability).
+
+    Without ``user_ids`` Tanda caps the range at 31 days.
+    """
     params = {"from": from_date.isoformat(), "to": to_date.isoformat(), "user_ids": ids(user_ids)}
-    return await get(ctx, "unavailability", params)
+    return await get(ctx, "availability/effective", params)
