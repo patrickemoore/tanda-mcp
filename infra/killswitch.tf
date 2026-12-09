@@ -89,3 +89,11 @@ resource "google_cloudfunctions2_function" "killswitch" {
   }
   depends_on = [google_project_service.apis, google_project_iam_member.function_build]
 }
+
+# The Eventarc trigger calls the function as this service account, so it needs run.invoker on it.
+resource "google_cloud_run_v2_service_iam_member" "killswitch_invoker" {
+  name     = google_cloudfunctions2_function.killswitch.service_config[0].service
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.killswitch.email}"
+}
