@@ -1,6 +1,6 @@
 [project]
 name = "tanda-mcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "Read-only MCP server for the Tanda workforce API (rosters, timesheets, leave, staff)."
 readme = "README.md"
 license = "Apache-2.0"
@@ -63,7 +63,7 @@ ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["tanda_mcp", "tests", "infra"]
+known-first-party = ["tanda_mcp", "tests", "infra", "live_checks"]
 
 [tool.mypy]
 strict = true
@@ -103,7 +103,7 @@ ignore_names = [
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["tanda_mcp", "tests", "infra"]
+known_first_party = ["tanda_mcp", "tests", "infra", "live_checks"]
 extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]

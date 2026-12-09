@@ -8,7 +8,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets Claude (or any MCP cl
 It runs on your own machine with your own Tanda API token. It only ever sends `GET` requests, so it
 cannot change anything in Tanda. There is no hosted service in the middle.
 
-> **Status: 0.1.1, early.** Everything is tested against a fake Tanda API in CI and checked against
+> **Status: 0.2.0, early.** Everything is tested against a fake Tanda API in CI and checked against
 > Tanda's published API spec, but it has not yet been run against a real Tanda account. What has
 > and hasn't been checked is in [docs/verification.md](docs/verification.md).
 
@@ -21,10 +21,10 @@ cannot change anything in Tanda. There is no hosted service in the middle.
 - "Who has more than 80 hours of annual leave banked?"
 - "Who is available to work on Saturday?"
 
-There are 17 read-only tools: `who_am_i`, `list_users`, `get_user`, `list_departments`,
-`list_locations`, `list_qualifications`, `get_roster`, `list_schedules`, `list_availability`,
-`list_shifts`, `get_timesheets`, `list_clockins`, `list_leave`, `list_leave_balances`, `search`,
-`fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in [docs/tools.md](docs/tools.md).
+There are 25 read-only tools covering staff, departments, locations, qualifications, rosters,
+schedules, availability, shifts, timesheets, clock-ins, leave, sales targets and calendar events,
+plus `search`/`fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in
+[docs/tools.md](docs/tools.md).
 
 ## Setup
 
@@ -72,7 +72,11 @@ The server is listed in the [MCP Registry](https://registry.modelcontextprotocol
 
 - Your token stays on your machine, in your MCP client's config. It is never logged.
 - The server only issues `GET` requests and every tool is marked read-only.
-- Give the token only the scopes you need. Leave out `cost` unless you want pay rates visible.
+- Staff records come back as name, departments and employment dates only. Passcodes, dates of
+  birth, addresses, contact details, emergency contacts, bank, tax, super and visa details are
+  filtered out on the server, whatever the token can see.
+- Give the token only the scopes you need. Never `financial` or `personal`; leave out `cost`
+  unless you want pay rates visible.
 - `--http` mode has no authentication of its own: keep it on localhost.
 
 More in [docs/security.md](docs/security.md).

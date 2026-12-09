@@ -32,7 +32,8 @@ blobs, each bound to its purpose, so the server can scale to zero and run as man
    | `TANDA_CLIENT_ID`, `TANDA_CLIENT_SECRET` | from step 1 |
    | `SEAL_KEY` | from step 2 |
    | `TANDA_URL` | optional, default `https://my.tanda.co` |
-   | `TANDA_SCOPES` | optional, default read scopes (see [tools.md](tools.md#scopes)) |
+   | `TANDA_SCOPES` | optional, default read scopes (see [tools.md](tools.md#scopes)); `financial` and `personal` are refused |
+   | `TANDA_USER_FIELDS` | optional, extra staff fields to return, e.g. `email,phone` (see [security.md](security.md)) |
 
    ```sh
    uvx tanda-mcp --remote --host 0.0.0.0 --port 8080

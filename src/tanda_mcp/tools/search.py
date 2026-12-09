@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
+from tanda_mcp.privacy import scrub, user_view
 from tanda_mcp.tools.common import Ctx, fetch_json, tanda
 
 KINDS = {"user": "users", "department": "departments", "location": "locations"}
@@ -34,6 +35,7 @@ async def fetch(ctx: Ctx, id: Annotated[str, Field(description="An id from searc
         msg = f"Unknown id {id!r}; expected user:N, department:N or location:N"
         raise ToolError(msg)
     record = await fetch_json(ctx, f"{KINDS[kind]}/{raw}")
+    record = user_view(record) if kind == "user" else scrub(record)
     url = f"{tanda(ctx).base_url}/{KINDS[kind]}/{raw}"
     title = str(record.get("name") or id)
     return {"id": id, "title": title, "text": json.dumps(record), "url": url, "metadata": {"kind": kind}}

@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from mcp.server.mcpserver import MCPServer
 
 from tanda_mcp.config import ConfigError, load_settings
+from tanda_mcp.privacy import user_fields
 from tanda_mcp.remote.app import build_remote_server
 from tanda_mcp.remote.settings import load_remote_settings
 from tanda_mcp.server import build_server
@@ -47,6 +48,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 
 def _server(*, remote: bool) -> MCPServer[TandaClient]:
+    user_fields()  # refuse a TANDA_USER_FIELDS that names HR data before serving anything
     if remote:
         return build_remote_server(load_remote_settings())
     settings = load_settings()

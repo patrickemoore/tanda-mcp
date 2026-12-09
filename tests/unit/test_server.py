@@ -8,7 +8,7 @@ pytestmark = pytest.mark.anyio
 
 async def test_all_tools_are_read_only(mcp_client: Client) -> None:
     tools = (await mcp_client.list_tools()).tools
-    assert len(tools) == 17
+    assert len(tools) == 25
     for tool in tools:
         assert tool.annotations is not None
         assert tool.annotations.read_only_hint is True

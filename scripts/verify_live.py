@@ -10,42 +10,15 @@ import asyncio
 import json
 import logging
 import sys
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 from mcp import Client
 
+from live_checks import FOLLOW_UPS, checks
 from tanda_mcp.config import load_settings
 from tanda_mcp.server import build_server
 from tanda_mcp.tanda import TandaClient
-
-Check = tuple[str, dict[str, Any]]
-STATIC: list[Check] = [
-    ("list_users", {"page_size": 5}),
-    ("list_departments", {}),
-    ("list_locations", {}),
-    ("list_qualifications", {}),
-    ("search", {"query": "a"}),
-    ("get_endpoint", {"path": "users/me"}),
-]
-
-
-def checks(today: date, me: int) -> list[Check]:
-    """One call per tool, with arguments any account should accept."""
-    day, back, ahead = today.isoformat(), (today - timedelta(14)).isoformat(), (today + timedelta(14)).isoformat()
-    return [
-        *STATIC,
-        ("get_user", {"user_id": me}),
-        ("get_roster", {"day": day}),
-        ("list_schedules", {"from_date": back, "to_date": ahead}),
-        ("list_availability", {"from_date": day, "to_date": ahead}),
-        ("list_shifts", {"from_date": back, "to_date": day}),
-        ("get_timesheets", {"day": day}),
-        ("list_clockins", {"from_date": back, "to_date": day, "user_id": me}),
-        ("list_leave", {"from_date": back, "to_date": ahead}),
-        ("list_leave_balances", {"user_ids": [me]}),
-        ("fetch", {"id": f"user:{me}"}),
-    ]
 
 
 def shape(value: Any) -> str:  # noqa: ANN401 - any JSON
@@ -72,6 +45,20 @@ async def run(client: Client, tool: str, args: dict[str, Any]) -> tuple[bool, An
     return True, json.loads(text)
 
 
+async def check(client: Client, tool: str, args: dict[str, Any]) -> list[tuple[str, bool, str]]:
+    """Run one tool, then its single-record follow-up on the first id it returned."""
+    passed, answer = await run(client, tool, args)
+    rows = [(tool, passed, shape(answer) if passed else str(answer))]
+    if tool in FOLLOW_UPS:
+        getter, key = FOLLOW_UPS[tool]
+        first = answer[0] if passed and isinstance(answer, list) and answer else None
+        if first is None:
+            return [*rows, (getter, True, "skipped: nothing to fetch")]
+        ok, one = await run(client, getter, {key: first["id"]})
+        rows.append((getter, ok, shape(one) if ok else str(one)))
+    return rows
+
+
 async def verify() -> int:
     """Run every check and print a markdown table; return the number of failures."""
     logging.disable(logging.INFO)  # keep request URLs out of the output
@@ -83,8 +70,7 @@ async def verify() -> int:
             return 1
         rows: list[tuple[str, bool, str]] = [("who_am_i", ok, shape(me))]
         for tool, args in checks(date.today(), int(me["id"])):  # noqa: DTZ011 - the account's local day
-            passed, answer = await run(client, tool, args)
-            rows.append((tool, passed, shape(answer) if passed else str(answer)))
+            rows.extend(await check(client, tool, args))
     print("| Tool | Result | Answer |\n| --- | --- | --- |")
     for tool, passed, detail in rows:
         print(f"| `{tool}` | {'pass' if passed else 'FAIL'} | {detail.replace('|', '/')} |")

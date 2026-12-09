@@ -9,29 +9,7 @@ from starlette.routing import Route
 
 from tests.fake_tanda import data, oauth
 from tests.fake_tanda.oauth import TOKEN
-
-COLLECTIONS: dict[str, Any] = {
-    "users/me": data.ME,
-    "users": data.USERS,
-    "departments": data.DEPARTMENTS,
-    "locations": data.LOCATIONS,
-    "qualifications": data.QUALIFICATIONS,
-    "schedules": data.SCHEDULES,
-    "shifts": data.SHIFTS,
-    "leave": data.LEAVE,
-    "leave_balances": data.BALANCES,
-    "availability/effective": data.AVAILABILITY,
-    "clockins": data.CLOCKINS,
-    "leave_types": data.LEAVE_TYPES,
-}
-# Parameters Tanda's OpenAPI spec marks as required; "a|b" means at least one of them.
-REQUIRED = {
-    "clockins": ("from", "to", "user_id|device_id"),
-    "leave_balances": ("user_ids",),
-    "availability/effective": ("from", "to"),
-    "schedules": ("from", "to"),
-}
-BY_ID = {"users": data.USERS, "departments": data.DEPARTMENTS, "locations": data.LOCATIONS}
+from tests.fake_tanda.routes import BY_ID, COLLECTIONS, PREFIXES, REQUIRED
 
 
 def _authorised(request: Request) -> bool:
@@ -39,11 +17,22 @@ def _authorised(request: Request) -> bool:
 
 
 def _filter(rows: Any, request: Request) -> Any:
-    wanted = request.query_params.get("user_ids")
-    if not wanted or not isinstance(rows, list):
+    if not isinstance(rows, list):
         return rows
-    keep = {int(v) for v in wanted.split(",")}
-    return [r for r in rows if r.get("user_id", r.get("id")) in keep]
+    query = request.query_params
+    if wanted := query.get("user_ids"):
+        keep = {int(v) for v in wanted.split(",")}
+        rows = [r for r in rows if r.get("user_id", r.get("id")) in keep]
+    if site := query.get("location_id"):
+        teams = {d["id"] for d in data.DEPARTMENTS if d["location_id"] == int(site)}
+        rows = [r for r in rows if r.get("location_id") == int(site) or teams & set(r.get("department_ids", []))]
+    if query.get("include_names") == "true":
+        rows = [r | {"user_name": _name(r["user_id"])} if "user_id" in r else r for r in rows]
+    return rows
+
+
+def _name(user_id: int) -> str:
+    return next(str(u["name"]) for u in data.USERS if u["id"] == user_id)
 
 
 async def endpoint(request: Request) -> Response:
@@ -69,10 +58,8 @@ def _missing(path: str, request: Request) -> bool:
 def _lookup(path: str) -> Any:
     if path in COLLECTIONS:
         return COLLECTIONS[path]
-    if path.startswith("rosters/on/"):
-        return data.ROSTER
-    if path.startswith("timesheets/on/"):
-        return data.TIMESHEETS
+    if prefix := next((p for p in PREFIXES if path.startswith(p)), None):
+        return PREFIXES[prefix]
     kind, _, raw = path.partition("/")
     rows = BY_ID.get(kind, [])
     return next((r for r in rows if raw.isdigit() and r["id"] == int(raw)), None)
