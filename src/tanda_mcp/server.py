@@ -20,14 +20,15 @@ Tools return Tanda's JSON as-is; summarise it for the user rather than repeating
 ClientFactory = Callable[[], TandaClient]
 
 
-def build_server(make_client: ClientFactory) -> MCPServer[TandaClient]:
-    """Create a server whose tools share one ``TandaClient`` per run."""
+def build_server(make_client: ClientFactory, **auth: Any) -> MCPServer[TandaClient]:  # noqa: ANN401
+    """Create a server whose tools share one ``TandaClient`` per run; ``auth`` is for remote mode."""
     server: MCPServer[TandaClient] = MCPServer(
         name="tanda-mcp",
         title="Tanda",
         instructions=INSTRUCTIONS,
         version=version("tanda-mcp"),
         lifespan=_lifespan(make_client),
+        **auth,
     )
     register_all(server)
     return server

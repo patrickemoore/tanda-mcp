@@ -4,11 +4,13 @@ import json
 from datetime import date
 from typing import Annotated, Any
 
+from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import TextContent
 from pydantic import Field
 
+from tanda_mcp.remote.tokens import TandaAccessToken
 from tanda_mcp.tanda import TandaClient, TandaError
 from tanda_mcp.tanda.client import Params
 
@@ -24,7 +26,9 @@ UserIds = Annotated[
 
 def tanda(ctx: Ctx) -> TandaClient:
     """Return the Tanda client created for this server run."""
-    return ctx.request_context.lifespan_context
+    client = ctx.request_context.lifespan_context
+    access = get_access_token()
+    return client.for_token(access.tanda_token) if isinstance(access, TandaAccessToken) else client
 
 
 def ids(values: list[int] | None) -> str | None:

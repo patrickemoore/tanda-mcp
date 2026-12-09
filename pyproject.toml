@@ -18,6 +18,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "cryptography>=51.0.1",
     "httpx2>=2.18.1",
     "mcp>=2.3.0",
     "mcp-types>=2.3.0",
@@ -84,7 +85,18 @@ show_missing = true
 
 [tool.vulture]
 paths = ["src", "tests", "scripts", "docs"]
-ignore_names = ["anyio_backend", "pytestmark"]
+ignore_names = [
+    "anyio_backend",
+    "pytestmark",
+    # OAuthAuthorizationServerProvider protocol methods, called by the MCP SDK
+    "register_client",
+    "load_authorization_code",
+    "exchange_authorization_code",
+    "load_refresh_token",
+    "exchange_refresh_token",
+    "load_access_token",
+    "revoke_token",
+]
 min_confidence = 60
 
 [tool.deptry]

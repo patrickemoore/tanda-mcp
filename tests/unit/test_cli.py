@@ -32,3 +32,11 @@ def test_warns_when_exposed(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Capt
     monkeypatch.setattr(cli, "build_server", lambda _factory: MagicMock())
     cli.main(["--http", "--host", "0.0.0.0"])  # noqa: S104
     assert "no authentication" in capsys.readouterr().err
+
+
+def test_remote_mode_runs_stateless_http(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = MagicMock()
+    monkeypatch.setattr(cli, "load_remote_settings", lambda: "settings")
+    monkeypatch.setattr(cli, "build_remote_server", lambda settings: server if settings == "settings" else None)
+    cli.main(["--remote", "--host", "0.0.0.0"])  # noqa: S104
+    assert server.run.call_args.kwargs["stateless_http"] is True

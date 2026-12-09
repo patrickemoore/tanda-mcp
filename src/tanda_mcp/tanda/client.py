@@ -1,5 +1,6 @@
 """HTTP access to Tanda. Only GET is exposed, so the server cannot change data."""
 
+import copy
 from collections.abc import Mapping
 from typing import Any, Self
 
@@ -18,9 +19,10 @@ class TandaClient:
     def __init__(self, settings: Settings, transport: httpx2.AsyncBaseTransport | None = None) -> None:
         """Create the underlying HTTP client; ``transport`` is for tests."""
         self.base_url = settings.base_url
+        self._token = settings.token
         self._http = httpx2.AsyncClient(
             base_url=settings.base_url + "/",
-            headers={"Authorization": f"bearer {settings.token}", "User-Agent": USER_AGENT},
+            headers={"User-Agent": USER_AGENT},
             timeout=30.0,
             transport=transport,
         )
@@ -29,12 +31,19 @@ class TandaClient:
         """GET ``path`` (relative to the API base) and return decoded JSON."""
         clean = {k: _encode(v) for k, v in (params or {}).items() if v is not None}
         try:
-            response = await self._http.get(path.lstrip("/"), params=clean)
+            auth = {"Authorization": f"bearer {self._token}"}
+            response = await self._http.get(path.lstrip("/"), params=clean, headers=auth)
         except httpx2.HTTPError as exc:
             raise TandaError(0, f"Could not reach Tanda: {type(exc).__name__}") from exc
         if response.is_error:
             raise from_response(response)
         return response.json()
+
+    def for_token(self, token: str) -> "TandaClient":
+        """Return a view that shares connections but calls Tanda as another user."""
+        view = copy.copy(self)
+        view._token = token  # noqa: SLF001 - same class
+        return view
 
     async def aclose(self) -> None:
         """Close pooled connections."""

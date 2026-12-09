@@ -7,9 +7,9 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from tests.fake_tanda import data
+from tests.fake_tanda import data, oauth
+from tests.fake_tanda.oauth import TOKEN
 
-TOKEN = "fake-token-for-tests"
 COLLECTIONS: dict[str, Any] = {
     "users/me": data.ME,
     "users": data.USERS,
@@ -64,4 +64,6 @@ def _lookup(path: str) -> Any:
 
 def create_app() -> Starlette:
     """Build the fake, mounted under /api/v2 like the real API."""
-    return Starlette(routes=[Route("/api/v2/{path:path}", endpoint)])
+    return Starlette(
+        routes=[Route("/api/oauth/token", oauth.token, methods=["POST"]), Route("/api/v2/{path:path}", endpoint)]
+    )
