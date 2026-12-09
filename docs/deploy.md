@@ -43,3 +43,18 @@ which stops every paid service in the project. Two caveats:
 The Tanda client secret and generated sealing key are in the OpenTofu state. Keep `terraform.tfstate`
 private (it is git-ignored), or use an encrypted remote backend. Rotating the sealing key
 (`tofu apply -replace=random_bytes.seal_key`) signs every user out.
+
+## Organisations with domain-restricted sharing
+
+If the project sits in a Google Workspace organisation that enforces
+`iam.allowedPolicyMemberDomains`, two grants are refused: `allUsers` as Cloud Run invoker (the
+public endpoint) and Google's budget service account on the Pub/Sub topic (the spending cap).
+Override the policy on this project only, then apply again:
+
+```sh
+printf 'name: projects/PROJECT_ID/policies/iam.allowedPolicyMemberDomains\nspec:\n  rules:\n  - allowAll: true\n' > policy.yaml
+gcloud org-policies set-policy policy.yaml
+```
+
+`gcloud org-policies delete iam.allowedPolicyMemberDomains --project PROJECT_ID` puts the
+organisation's policy back.
