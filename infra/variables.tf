@@ -14,10 +14,16 @@ variable "region" {
   default     = "us-central1"
 }
 
-variable "budget_usd" {
+variable "budget_amount" {
   description = "Monthly spend at which billing is detached from the project (hard stop)."
   type        = number
   default     = 1
+}
+
+variable "budget_currency" {
+  description = "Currency of the billing account (a budget must use the account's currency)."
+  type        = string
+  default     = "USD"
 }
 
 variable "image" {
