@@ -1,6 +1,6 @@
 [project]
 name = "tanda-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Read-only MCP server for the Tanda workforce API (rosters, timesheets, leave, staff)."
 readme = "README.md"
 license = "Apache-2.0"
