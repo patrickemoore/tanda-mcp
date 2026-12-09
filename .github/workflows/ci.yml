@@ -64,6 +64,20 @@ jobs:
       - run: tofu validate
       - run: tflint --init && tflint
 
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: npx --yes @anthropic-ai/mcpb@2.1.2 validate packaging/mcpb/manifest.json
+      - run: bash scripts/build_mcpb.sh
+      - name: Bundle starts and answers initialize
+        run: |
+          mkdir /tmp/ext && unzip -q dist/tanda-mcp.mcpb -d /tmp/ext
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | TANDA_TOKEN=x timeout 120 uv run --directory /tmp/ext --frozen --no-dev python -m tanda_mcp \
+            | grep -q '"tanda-mcp"'
+
   container:
     runs-on: ubuntu-latest
     steps:
