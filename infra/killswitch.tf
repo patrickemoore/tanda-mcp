@@ -14,8 +14,9 @@ resource "google_billing_budget" "cap" {
   amount {
     specified_amount {
       currency_code = var.budget_currency
-      units         = tostring(floor(var.budget_amount))
-      nanos         = floor((var.budget_amount - floor(var.budget_amount)) * 1e9)
+      # The API omits zero fields, so leave them null to avoid a permanent diff.
+      units = var.budget_amount >= 1 ? tostring(floor(var.budget_amount)) : null
+      nanos = var.budget_amount % 1 > 0 ? floor(var.budget_amount % 1 * 1e9) : null
     }
   }
   threshold_rules {
