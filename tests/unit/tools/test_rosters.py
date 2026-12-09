@@ -19,8 +19,13 @@ async def test_list_schedules_filters_by_user(mcp_client: Client) -> None:
     assert [r["id"] for r in rows] == [901]
 
 
-async def test_list_unavailability(mcp_client: Client) -> None:
-    assert (await call(mcp_client, "list_unavailability", RANGE))[0]["user_id"] == 2
+async def test_get_roster_when_none_exists(mcp_client: Client) -> None:
+    assert await call(mcp_client, "get_roster", {"day": "2030-01-01"}) is None
+
+
+async def test_list_availability(mcp_client: Client) -> None:
+    rows = await call(mcp_client, "list_availability", RANGE)
+    assert rows[0]["availability"][0]["time_blocks"][0]["start"] == "09:00"
 
 
 async def test_rejects_bad_dates(mcp_client: Client) -> None:

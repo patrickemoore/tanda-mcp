@@ -3,7 +3,9 @@
 import httpx2
 
 HINTS = {
+    400: "Tanda rejected the parameters",
     401: "the token is invalid or was revoked",
+    402: "the Tanda account is locked for billing",
     403: "the token is missing a scope this call needs",
     404: "nothing exists at that path or id",
     429: "rate limited by Tanda (about 200 requests a minute); wait and retry",

@@ -19,7 +19,7 @@ TOOLS: tuple[Callable[..., Any], ...] = (
     people.list_qualifications,
     rosters.get_roster,
     rosters.list_schedules,
-    rosters.list_unavailability,
+    rosters.list_availability,
     timesheets.list_shifts,
     timesheets.get_timesheets,
     timesheets.list_clockins,

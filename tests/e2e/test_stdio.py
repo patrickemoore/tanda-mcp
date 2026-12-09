@@ -1,5 +1,6 @@
 """End to end: the installed ``tanda-mcp`` command over stdio, talking HTTP to the fake Tanda."""
 
+import os
 import socket
 import subprocess
 import sys
@@ -55,3 +56,11 @@ async def test_stdio_server_reports_bad_token(fake_url: str) -> None:
     params = StdioServerParameters(command=sys.executable, args=["-m", "tanda_mcp"], env=env)
     async with Client(params) as client:
         assert "401" in await call(client, "who_am_i")
+
+
+def test_verify_live_script_passes_against_fake(fake_url: str) -> None:
+    env = {**os.environ, "TANDA_TOKEN": TOKEN, "TANDA_BASE_URL": fake_url}
+    script = ROOT / "scripts" / "verify_live.py"
+    done = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.count("| pass |") == 17

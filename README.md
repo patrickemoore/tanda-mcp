@@ -20,10 +20,10 @@ cannot change anything in Tanda. There is no hosted service in the middle.
 - "Who's rostered in the kitchen next week?"
 - "Compare scheduled and worked hours for Jordan in March."
 - "Who has more than 80 hours of annual leave banked?"
-- "Is anyone unavailable on Saturday?"
+- "Who is available to work on Saturday?"
 
 There are 17 read-only tools: `who_am_i`, `list_users`, `get_user`, `list_departments`,
-`list_locations`, `list_qualifications`, `get_roster`, `list_schedules`, `list_unavailability`,
+`list_locations`, `list_qualifications`, `get_roster`, `list_schedules`, `list_availability`,
 `list_shifts`, `get_timesheets`, `list_clockins`, `list_leave`, `list_leave_balances`, `search`,
 `fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in [docs/tools.md](docs/tools.md).
 
