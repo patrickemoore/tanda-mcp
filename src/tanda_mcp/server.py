@@ -1,0 +1,44 @@
+"""Build the MCP server."""
+
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from importlib.metadata import version
+from typing import Any
+
+from mcp.server.mcpserver import MCPServer
+
+from tanda_mcp.tanda import TandaClient
+from tanda_mcp.tools import register_all
+
+INSTRUCTIONS = """\
+Read-only access to one Tanda (workforce management) account.
+Start with who_am_i to learn the organisation. Staff are identified by numeric user ids;
+use list_users or search to find them. Dates are YYYY-MM-DD in the organisation's time zone.
+Tools return Tanda's JSON as-is; summarise it for the user rather than repeating it.
+"""
+
+ClientFactory = Callable[[], TandaClient]
+
+
+def build_server(make_client: ClientFactory) -> MCPServer[TandaClient]:
+    """Create a server whose tools share one ``TandaClient`` per run."""
+    server: MCPServer[TandaClient] = MCPServer(
+        name="tanda-mcp",
+        title="Tanda",
+        instructions=INSTRUCTIONS,
+        version=version("tanda-mcp"),
+        lifespan=_lifespan(make_client),
+    )
+    register_all(server)
+    return server
+
+
+def _lifespan(
+    make_client: ClientFactory,
+) -> Callable[[MCPServer[Any]], AbstractAsyncContextManager[TandaClient]]:
+    @asynccontextmanager
+    async def lifespan(_: MCPServer[Any]) -> AsyncIterator[TandaClient]:
+        async with make_client() as client:
+            yield client
+
+    return lifespan

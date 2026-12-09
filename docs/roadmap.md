@@ -1,0 +1,16 @@
+# Roadmap
+
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| 70% | Tanda client and 17 read-only tools, stdio, `uvx` install | done |
+| 80% | Unit + end-to-end tests against a fake Tanda, CI on three OSes, README setup | done |
+| 90% | Live verification against a real Tanda account; 0.1.0 on PyPI, GHCR and the MCP Registry | in progress |
+| 100% | Remote mode for ChatGPT and claude.ai connectors (streamable HTTP, OAuth 2.1 with PKCE and dynamic client registration, proxied to Tanda's OAuth), one-command deploy to Cloud Run with OpenTofu and a hard spending cap | planned |
+
+## Remote mode plan
+
+- The server acts as an OAuth authorization server for MCP clients and delegates sign-in to Tanda's
+  own OAuth (`/api/oauth/authorize`, `/api/oauth/token`), so each user's Tanda permissions apply.
+- Deployed per organisation on Google Cloud Run (scale to zero, max one instance), defined in
+  OpenTofu, with a budget alert wired to a function that detaches billing at the limit.
+- Target cost USD 0/month on the always-free tier.

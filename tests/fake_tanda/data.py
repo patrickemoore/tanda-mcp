@@ -1,0 +1,41 @@
+"""Invented records shaped like Tanda's responses. No real people or companies."""
+
+from typing import Any
+
+ME: dict[str, Any] = {"id": 1, "name": "Alex Sample", "organisation": "Example Cafe Pty Ltd", "permissions": ["admin"]}
+USERS: list[dict[str, Any]] = [
+    {"id": 1, "name": "Alex Sample", "department_ids": [10], "email": "alex@example.com", "hourly_rate": 31.5},
+    {"id": 2, "name": "Jordan Test", "department_ids": [10, 11], "email": "jordan@example.com", "hourly_rate": 28.0},
+    {"id": 3, "name": "Sam Placeholder", "department_ids": [11], "email": "sam@example.com", "hourly_rate": 26.25},
+]
+DEPARTMENTS: list[dict[str, Any]] = [
+    {"id": 10, "name": "Kitchen", "location_id": 100, "staff": [1, 2]},
+    {"id": 11, "name": "Front of House", "location_id": 100, "staff": [2, 3]},
+]
+LOCATIONS: list[dict[str, Any]] = [{"id": 100, "name": "Example Street Store", "short_name": "EXS"}]
+QUALIFICATIONS: list[dict[str, Any]] = [{"id": 5, "name": "Food Safety Supervisor", "maximum_hours": None}]
+SCHEDULES: list[dict[str, Any]] = [
+    {"id": 900, "user_id": 1, "date": "2026-03-02", "start": 1772402400, "finish": 1772431200, "department_id": 10},
+    {"id": 901, "user_id": 2, "date": "2026-03-03", "start": 1772488800, "finish": 1772517600, "department_id": 11},
+]
+SHIFTS: list[dict[str, Any]] = [
+    {"id": 700, "user_id": 1, "date": "2026-03-02", "start": 1772402700, "finish": 1772431500, "breaks": []},
+]
+LEAVE: list[dict[str, Any]] = [
+    {
+        "id": 300,
+        "user_id": 3,
+        "start": "2026-03-04",
+        "finish": "2026-03-06",
+        "leave_type": "Annual Leave",
+        "status": "approved",
+    },
+]
+BALANCES: list[dict[str, Any]] = [{"user_id": 3, "leave_type": "Annual Leave", "hours": 61.2}]
+UNAVAILABILITY: list[dict[str, Any]] = [{"id": 40, "user_id": 2, "start": 1772575200, "finish": 1772604000}]
+CLOCKINS: list[dict[str, Any]] = [{"id": 55, "user_id": 1, "time": 1772402700, "type": "start"}]
+ROSTER: dict[str, Any] = {"id": 80, "start": "2026-03-02", "finish": "2026-03-08", "schedules": SCHEDULES}
+TIMESHEETS: list[dict[str, Any]] = [
+    {"id": 60, "user_id": 1, "start": "2026-03-02", "status": "pending", "shifts": SHIFTS}
+]
+LEAVE_TYPES: list[str] = ["Annual Leave", "Personal/Carer's Leave"]

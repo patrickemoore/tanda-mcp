@@ -1,0 +1,11 @@
+# Verification log
+
+What has and has not been checked against real systems.
+
+| Check | Against | Result |
+| --- | --- | --- |
+| All tools, error mapping, path validation | Fake Tanda (in-process) | pass (CI) |
+| `tanda-mcp` over stdio, bad token handling | Fake Tanda over real HTTP | pass (CI) |
+| Streamable HTTP answers `initialize` | Local run and Docker image | pass (CI) |
+| Tools against a real Tanda account | my.tanda.co | not yet run |
+| Install from PyPI with `uvx tanda-mcp` | PyPI | not yet published |
