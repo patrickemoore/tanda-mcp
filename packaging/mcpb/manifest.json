@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.4",
+  "name": "tanda-mcp",
+  "display_name": "Tanda",
+  "version": "0.1.0",
+  "description": "Read-only access to your Tanda workforce data: staff, rosters, timesheets and leave.",
+  "long_description": "Runs on your computer with your own Tanda API token. Only sends GET requests, so it cannot change anything in Tanda.",
+  "author": { "name": "Patrick Moore", "url": "https://github.com/patrickemoore" },
+  "repository": { "type": "git", "url": "https://github.com/patrickemoore/tanda-mcp" },
+  "homepage": "https://github.com/patrickemoore/tanda-mcp",
+  "documentation": "https://github.com/patrickemoore/tanda-mcp/blob/main/docs/tools.md",
+  "support": "https://github.com/patrickemoore/tanda-mcp/issues",
+  "license": "Apache-2.0",
+  "keywords": ["tanda", "rostering", "timesheets", "workforce"],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/tanda_mcp/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "--frozen", "--no-dev", "python", "-m", "tanda_mcp"],
+      "env": {
+        "TANDA_TOKEN": "${user_config.tanda_token}",
+        "TANDA_BASE_URL": "${user_config.tanda_base_url}"
+      }
+    }
+  },
+  "user_config": {
+    "tanda_token": {
+      "type": "string",
+      "title": "Tanda API token",
+      "description": "Make one at https://my.tanda.co/api/oauth/access_tokens with read scopes.",
+      "sensitive": true,
+      "required": true
+    },
+    "tanda_base_url": {
+      "type": "string",
+      "title": "Tanda API root",
+      "description": "Change only if your account is not on my.tanda.co.",
+      "default": "https://my.tanda.co/api/v2",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": { "python": ">=3.12" }
+  }
+}

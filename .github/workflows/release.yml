@@ -28,6 +28,11 @@ jobs:
         with:
           name: dist
           path: dist/
+      - run: bash scripts/build_mcpb.sh && mkdir bundle && mv dist/tanda-mcp.mcpb bundle/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: bundle/
 
   pypi:
     needs: build
@@ -41,6 +46,19 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" tanda-mcp.mcpb --repo "$GITHUB_REPOSITORY" --generate-notes
 
   image:
     needs: ci
@@ -64,7 +82,7 @@ jobs:
             ghcr.io/${{ github.repository }}:latest
 
   mcp-registry:
-    needs: pypi
+    needs: [pypi, github-release]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -72,6 +90,16 @@ jobs:
       PUBLISHER: v1.8.23
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+      - name: Add the desktop extension to server.json
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/tanda-mcp.mcpb"
+          sha=$(sha256sum tanda-mcp.mcpb | cut -d' ' -f1)
+          jq --arg url "$url" --arg sha "$sha" --arg v "${GITHUB_REF_NAME#v}" \
+            '.packages += [{registryType: "mcpb", identifier: $url, version: $v, fileSha256: $sha, transport: {type: "stdio"}}]' \
+            server.json > server.tmp && mv server.tmp server.json
       - name: Install mcp-publisher
         run: |
           curl -sSfL "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER}/mcp-publisher_linux_amd64.tar.gz" \

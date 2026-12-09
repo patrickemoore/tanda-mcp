@@ -48,3 +48,7 @@ Short records of choices made, and why. Newest at the bottom.
     only pulls from Artifact Registry or Docker Hub.
 17. **Kill-switch logic separate from Google libraries.** `infra/killswitch/logic.py` is pure Python
     and unit-tested; `main.py` is a thin wrapper deployed with its own pinned requirements.
+18. **Desktop extension (`.mcpb`) as the main install path.** Claude has no public "Add to Claude"
+    deep link for custom servers, so the one-click option is an MCPB bundle attached to each release.
+    It uses the `uv` server type, so Claude Desktop supplies Python and dependencies from `uv.lock`.
+    The release also lists the bundle in the MCP Registry next to the PyPI package.

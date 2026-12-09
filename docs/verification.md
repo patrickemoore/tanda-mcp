@@ -13,3 +13,5 @@ What has and has not been checked against real systems.
 | Install from PyPI with `uvx tanda-mcp` | PyPI | not yet published |
 | OpenTofu config: fmt, validate, tflint | Local and CI | pass |
 | `tofu apply` to a real GCP project, kill switch fired | Google Cloud | not yet run |
+| `.mcpb` bundle unpacks and answers `initialize` via `uv run` | Local and CI | pass |
+| `.mcpb` installed in Claude Desktop | Claude Desktop | not yet run |

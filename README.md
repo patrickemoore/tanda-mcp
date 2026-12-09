@@ -22,38 +22,27 @@ There are 17 read-only tools: `who_am_i`, `list_users`, `get_user`, `list_depart
 `list_shifts`, `get_timesheets`, `list_clockins`, `list_leave`, `list_leave_balances`, `search`,
 `fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in [docs/tools.md](docs/tools.md).
 
-## Setup (about 3 minutes)
-
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a Tanda admin login.
+## Setup
 
 **1. Make a Tanda token.** Open
 [my.tanda.co/api/oauth/access_tokens](https://my.tanda.co/api/oauth/access_tokens), click
 **New Token**, tick the read scopes you want (see [docs/tools.md](docs/tools.md#scopes)), save,
 and copy the token. Tanda only shows it once.
 
-**2. Add the server to your client.**
+**2. Add it to Claude.**
 
-Claude Code:
+Claude Desktop: download
+[tanda-mcp.mcpb](https://github.com/patrickemoore/tanda-mcp/releases/latest/download/tanda-mcp.mcpb),
+open it (or drag it onto Settings → Extensions), click **Install** and paste your token. Nothing
+else to install.
+
+Claude Code (needs [uv](https://docs.astral.sh/uv/getting-started/installation/)):
 
 ```sh
 claude mcp add tanda --env TANDA_TOKEN=paste-token-here -- uvx tanda-mcp
 ```
 
-Claude Desktop: Settings → Developer → Edit Config, then add:
-
-```json
-{
-  "mcpServers": {
-    "tanda": {
-      "command": "uvx",
-      "args": ["tanda-mcp"],
-      "env": { "TANDA_TOKEN": "paste-token-here" }
-    }
-  }
-}
-```
-
-Restart Claude Desktop after saving.
+Other MCP clients: run `uvx tanda-mcp` with `TANDA_TOKEN` set; see [docs/setup.md](docs/setup.md).
 
 Want it in claude.ai or ChatGPT instead? Run it as a remote connector with Tanda sign-in:
 see [docs/remote.md](docs/remote.md).
@@ -71,6 +60,9 @@ Without an AI client, the MCP Inspector shows the tools and lets you call them b
 ```sh
 npx @modelcontextprotocol/inspector -e TANDA_TOKEN=paste-token-here uvx tanda-mcp
 ```
+
+The server is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.patrickemoore/tanda-mcp`.
 
 ## Security
 
