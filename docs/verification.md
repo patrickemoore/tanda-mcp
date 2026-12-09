@@ -10,7 +10,9 @@ What has and has not been checked against real systems.
 | Remote OAuth flow (register, PKCE, Tanda callback, refresh, tool call) | Fake Tanda OAuth, in-process | pass (CI) |
 | Remote OAuth against Tanda's real OAuth | my.tanda.co | not yet run |
 | Tools against a real Tanda account | my.tanda.co | not yet run |
-| Install from PyPI with `uvx tanda-mcp` | PyPI | not yet published |
+| Install from PyPI with `uvx tanda-mcp@0.1.0`, `--help` | PyPI | pass (manual, 2026-12-09) |
+| `.mcpb` attached to the v0.1.0 release; listed in the MCP Registry | GitHub, registry API | pass (manual, 2026-12-09) |
+| Image `ghcr.io/patrickemoore/tanda-mcp:v0.1.0` published | GHCR | pass (manual, 2026-12-09) |
 | `uvx --from` GitHub `main.zip`, `--help` | GitHub archive | pass (manual, 2026-12-09) |
 | `uvx --from git+https://...` | GitHub | fails: uv can't read SHA-256 repos |
 | OpenTofu config: fmt, validate, tflint | Local and CI | pass |

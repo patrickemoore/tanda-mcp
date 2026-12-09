@@ -52,6 +52,6 @@ Short records of choices made, and why. Newest at the bottom.
     deep link for custom servers, so the one-click option is an MCPB bundle attached to each release.
     It uses the `uv` server type, so Claude Desktop supplies Python and dependencies from `uv.lock`.
     The release also lists the bundle in the MCP Registry next to the PyPI package.
-19. **SHA-256 Git objects, so pre-release installs use the zip archive.** uv can't fetch from a
+19. **SHA-256 Git objects, so unreleased installs use the zip archive.** uv can't fetch from a
     SHA-256 repository (`mismatched algorithms`), so `uvx --from git+...` fails. GitHub's
-    `archive/refs/heads/main.zip` works with plain `uvx --from` until 0.1.0 is on PyPI.
+    `archive/refs/heads/main.zip` works with plain `uvx --from`.
