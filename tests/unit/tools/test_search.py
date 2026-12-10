@@ -23,7 +23,13 @@ async def test_search_across_kinds(mcp_client: Client) -> None:
 async def test_fetch_returns_record_text(mcp_client: Client) -> None:
     doc = await call(mcp_client, "fetch", {"id": "user:3"})
     assert doc["title"] == "Sam Placeholder"
-    assert json.loads(doc["text"]) == {"id": 3, "name": "Sam Placeholder", "department_ids": [12], "active": False}
+    assert json.loads(doc["text"]) == {
+        "id": 3,
+        "name": "Sam Placeholder",
+        "department_ids": [12],
+        "active": False,
+        "employment_basis": "part_time",
+    }
     assert doc["metadata"] == {"kind": "user"}
 
 

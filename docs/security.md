@@ -20,8 +20,11 @@ What it protects against:
   instead (`src/tanda_mcp/privacy.py`):
   - Every staff record (`list_users`, `get_user`, `fetch`, `get_endpoint` under `users`) keeps only
     `id, name, active, department_ids, report_department_id, managed_department_ids, employee_id,
-    employment_start_date, employment_end_date, time_zone, platform_role_ids`, plus `hourly_rate`
+    employment_start_date, employment_end_date, time_zone, platform_role_ids,
+    contracted_weekly_hours, award_template_organisation_id, award_tag_ids`, plus `hourly_rate`
     and `salary` when `show_wages` is set (Tanda only sends them with the `cost` scope).
+    `employment_basis` (full time, part time, casual) is copied out of Tanda's `tax_declaration`;
+    the rest of that object, tax file number included, is dropped.
   - Every response, from every tool, loses these keys at any depth: `passcode`, `date_of_birth`,
     `address`, `emergency_contacts`, `ssn`, `kiwi_saver`, `answered_questions`, `custom_fields`,
     `license_number`, `platform`, `platform_records`, and anything starting `bank_`, `tax_`,

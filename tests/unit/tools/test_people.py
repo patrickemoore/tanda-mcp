@@ -27,6 +27,12 @@ async def test_list_users_wages_on_request(mcp_client: Client) -> None:
     assert users[0]["hourly_rate"] == 31.5
 
 
+async def test_list_users_keeps_employment_basis_but_not_tax_details(mcp_client: Client) -> None:
+    users = await call(mcp_client, "list_users", {"show_inactive": True})
+    assert users[2]["employment_basis"] == "part_time"
+    assert "tax_declaration" not in users[2]
+
+
 @pytest.mark.parametrize(("args", "expected"), [({"location_id": 101}, [3]), ({"department_id": 11}, [2])])
 async def test_list_users_filters(mcp_client: Client, args: dict[str, int], expected: list[int]) -> None:
     assert [u["id"] for u in await call(mcp_client, "list_users", args)] == expected

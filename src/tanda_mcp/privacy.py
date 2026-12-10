@@ -26,7 +26,7 @@ USER_FIELDS = frozenset(
         "time_zone",
         "platform_role_ids",
     }
-)
+) | {"employment_basis", "contracted_weekly_hours", "award_template_organisation_id", "award_tag_ids"}  # costing
 WAGE_FIELDS = frozenset({"hourly_rate", "salary"})
 QUALIFICATION_FIELDS = frozenset(
     {"id", "qualification_id", "enabled", "state_of_completion", "expires", "in_training", "attained"}
@@ -75,13 +75,15 @@ def user_fields(env: Mapping[str, str] | None = None) -> frozenset[str]:
 
 
 def user_view(record: Any, *, wages: bool = False) -> Any:  # noqa: ANN401 - any JSON
-    """Keep only allowed fields of one user record (or of each record in a list)."""
-    if isinstance(record, list):
-        return [user_view(r, wages=wages) for r in record]
+    """Keep allowed fields of a user record (or list); lift only employment_basis out of tax_declaration."""
     if not isinstance(record, Mapping):
-        return record
+        return [user_view(r, wages=wages) for r in record] if isinstance(record, list) else record
     allowed = user_fields() | (WAGE_FIELDS if wages else frozenset())
-    return {k: v for k, v in record.items() if k in allowed}
+    view = {k: v for k, v in record.items() if k in allowed}
+    tax = record.get("tax_declaration")
+    if isinstance(tax, Mapping) and isinstance(tax.get("employment_basis"), str):
+        view.setdefault("employment_basis", tax["employment_basis"])
+    return view
 
 
 def qualification_view(rows: Any) -> list[dict[str, Any]]:  # noqa: ANN401 - any JSON

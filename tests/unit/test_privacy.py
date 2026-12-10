@@ -18,6 +18,24 @@ def test_user_view_keeps_only_allowed_fields() -> None:
     assert user_view(None) is None
 
 
+def test_user_view_keeps_what_costing_needs() -> None:
+    record = {
+        "id": 1,
+        "contracted_weekly_hours": 20,
+        "award_template_organisation_id": 7,
+        "award_tag_ids": [3],
+        "tax_declaration": {"employment_basis": "casual", "tax_file_number": "000", "employment_type": "employee"},
+    }
+    assert user_view(record) == {
+        "id": 1,
+        "contracted_weekly_hours": 20,
+        "award_template_organisation_id": 7,
+        "award_tag_ids": [3],
+        "employment_basis": "casual",
+    }
+    assert user_view({"id": 1, "tax_declaration": {"employment_basis": {"x": 1}}}) == {"id": 1}
+
+
 def test_operator_can_widen_the_allowlist(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TANDA_USER_FIELDS", " email, phone ,")
     assert user_view({"id": 1, "email": "a@example.com", "address": "x"}) == {"id": 1, "email": "a@example.com"}
