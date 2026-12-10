@@ -44,7 +44,8 @@ return data when the token has the `cost` scope.
 ## Privacy
 
 Staff records carry only `id`, `name`, `active`, department ids, `employee_id`, employment dates,
-`time_zone` and `platform_role_ids`. Passcodes, dates of birth, addresses, contact details, emergency
+`time_zone`, `platform_role_ids`, and what roster costing needs: `employment_basis` (full time, part
+time or casual), `contracted_weekly_hours` and award ids (`hourly_rate` and `salary` with `show_wages`). Passcodes, dates of birth, addresses, contact details, emergency
 contacts, bank, tax, super, visa and onboarding details, and qualification licence numbers never
 leave the server. Operators can add fields such as `email` or `phone` with `TANDA_USER_FIELDS`; the
 model cannot. Full list in [security.md](security.md).

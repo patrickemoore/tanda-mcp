@@ -10,7 +10,11 @@ ME: dict[str, Any] = {
     "passcode": "1",
 }
 HR = {"passcode": "1234", "date_of_birth": "1990-01-01", "address": {"street_line_one": "1 Example St"}}
-PAY = {"bank_details": {"bsb": "000-000"}, "tax_declaration": {"tax_file_number": "000"}, "super_fund": {"id": 1}}
+PAY = {
+    "bank_details": {"bsb": "000-000"},
+    "tax_declaration": {"tax_file_number": "000", "employment_basis": "part_time"},
+    "super_fund": {"id": 1},
+}
 QUALS = [{"id": 8, "qualification_id": 5, "license_number": "X1", "expires": "2027-01-01", "image": "scan.png"}]
 USERS: list[dict[str, Any]] = [
     {"id": 1, "name": "Alex Sample", "department_ids": [10], "email": "alex@example.com", "hourly_rate": 31.5, **HR},

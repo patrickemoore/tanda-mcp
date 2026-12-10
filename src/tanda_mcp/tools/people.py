@@ -26,7 +26,7 @@ async def list_users(  # noqa: PLR0913 - each argument is a Tanda filter
     page_size: Annotated[int, Field(ge=1, le=100)] = 50,
     show_wages: Annotated[bool, Field(description="Include pay rates (needs the cost scope)")] = False,
 ) -> TextContent:
-    """List staff: id, name, active, departments and employment dates.
+    """List staff: id, name, active, departments, employment dates and basis, contracted hours and award.
 
     Contact, personal, bank, tax and other HR details are never returned.
     """

@@ -25,6 +25,11 @@ USER_FIELDS = frozenset(
         "employment_end_date",
         "time_zone",
         "platform_role_ids",
+        # What a shift costs depends on these, and none of them says anything personal.
+        "employment_basis",
+        "contracted_weekly_hours",
+        "award_template_organisation_id",
+        "award_tag_ids",
     }
 )
 WAGE_FIELDS = frozenset({"hourly_rate", "salary"})
@@ -75,13 +80,21 @@ def user_fields(env: Mapping[str, str] | None = None) -> frozenset[str]:
 
 
 def user_view(record: Any, *, wages: bool = False) -> Any:  # noqa: ANN401 - any JSON
-    """Keep only allowed fields of one user record (or of each record in a list)."""
+    """Keep only allowed fields of one user record (or of each record in a list).
+
+    Tanda keeps full time, part time or casual inside ``tax_declaration``, next to the tax file
+    number, so only ``employment_basis`` is lifted out and the rest of it is dropped.
+    """
     if isinstance(record, list):
         return [user_view(r, wages=wages) for r in record]
     if not isinstance(record, Mapping):
         return record
     allowed = user_fields() | (WAGE_FIELDS if wages else frozenset())
-    return {k: v for k, v in record.items() if k in allowed}
+    view = {k: v for k, v in record.items() if k in allowed}
+    tax = record.get("tax_declaration")
+    if "employment_basis" not in view and isinstance(tax, Mapping) and isinstance(tax.get("employment_basis"), str):
+        view["employment_basis"] = tax["employment_basis"]
+    return view
 
 
 def qualification_view(rows: Any) -> list[dict[str, Any]]:  # noqa: ANN401 - any JSON
