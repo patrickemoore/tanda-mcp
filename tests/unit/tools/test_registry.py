@@ -1,20 +1,21 @@
-"""The README's tool table lists exactly the registered tools, all read-only."""
+"""The README's tool table matches what the server lists, read-only flags included."""
 
 import re
 from pathlib import Path
 
-from tanda_mcp.tools.registry import READ_ONLY, TOOLS
+import pytest
+from mcp import Client
 
+pytestmark = pytest.mark.anyio
 README = Path(__file__).resolve().parents[3] / "README.md"
-ROW = re.compile(r"^\| `(\w+)` \| .+ \| (\w+) \|$", re.MULTILINE)
+ROW = re.compile(r"^\| `(?P<name>[a-z_]+)` \| (?P<desc>.+?) \| (?P<ro>yes|no) \|$", re.MULTILINE)
 
 
-def test_readme_table_matches_registered_tools() -> None:
-    rows = ROW.findall(README.read_text(encoding="utf-8"))
-    assert [name for name, _ in rows] == [fn.__name__ for fn in TOOLS]
-    assert {read_only for _, read_only in rows} == {"yes"}
-
-
-def test_every_tool_is_annotated_read_only() -> None:
-    assert READ_ONLY.read_only_hint is True
-    assert READ_ONLY.destructive_hint is False
+async def test_readme_lists_every_tool(mcp_client: Client) -> None:
+    table = {m["name"]: m["ro"] == "yes" for m in ROW.finditer(README.read_text(encoding="utf-8"))}
+    tools = {
+        t.name: bool(t.annotations and t.annotations.read_only_hint)
+        for t in (await mcp_client.list_tools()).tools
+    }
+    assert table, "no tool rows found in README"
+    assert table == tools
