@@ -16,13 +16,28 @@ STATIC: list[Check] = [
 
 
 def checks(today: date, me: int) -> list[Check]:
-    """One call per tool, with arguments any account should accept (schedules: Tanda's 7-day limit)."""
-    day, back, ahead = today.isoformat(), (today - timedelta(14)).isoformat(), (today + timedelta(14)).isoformat()
-    week = {"from_date": day, "to_date": (today + timedelta(6)).isoformat()}
+    """One call per tool, with arguments any account should accept."""
+    return [*STATIC, *personal(today, me), *dated(today)]
+
+
+def personal(today: date, me: int) -> list[Check]:
+    """Build the calls about the token's own staff record."""
+    back, day = (today - timedelta(14)).isoformat(), today.isoformat()
     return [
-        *STATIC,
         ("get_user", {"user_id": me}),
         ("get_user_qualifications", {"user_id": me}),
+        ("list_clockins", {"from_date": back, "to_date": day, "user_id": me}),
+        ("list_leave_balances", {"user_ids": [me]}),
+        ("fetch", {"id": f"user:{me}"}),
+    ]
+
+
+def dated(today: date) -> list[Check]:
+    """Build the calls over a window around ``today``; schedules use 7 days, Tanda's limit."""
+    day = today.isoformat()
+    back, ahead = (today - timedelta(14)).isoformat(), (today + timedelta(14)).isoformat()
+    week = {"from_date": day, "to_date": (today + timedelta(6)).isoformat()}
+    return [
         ("list_custom_events", {"from_date": back, "to_date": ahead}),
         ("get_sales_targets", {"day": day}),
         ("get_roster", {"day": day}),
@@ -30,10 +45,7 @@ def checks(today: date, me: int) -> list[Check]:
         ("list_availability", {"from_date": day, "to_date": ahead}),
         ("list_shifts", {"from_date": back, "to_date": day}),
         ("get_timesheets", {"day": day}),
-        ("list_clockins", {"from_date": back, "to_date": day, "user_id": me}),
         ("list_leave", {"from_date": back, "to_date": ahead}),
-        ("list_leave_balances", {"user_ids": [me]}),
-        ("fetch", {"id": f"user:{me}"}),
     ]
 
 

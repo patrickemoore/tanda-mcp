@@ -9,7 +9,9 @@ pytestmark = pytest.mark.anyio
 
 
 async def test_list_leave(mcp_client: Client) -> None:
-    rows = await call(mcp_client, "list_leave", {"from_date": "2026-03-01", "to_date": "2026-03-31"})
+    rows = await call(
+        mcp_client, "list_leave", {"from_date": "2026-03-01", "to_date": "2026-03-31"}
+    )
     assert rows[0]["status"] == "approved"
 
 

@@ -25,8 +25,12 @@ def test_exits_with_message_without_token(monkeypatch: pytest.MonkeyPatch) -> No
         cli.main([])
 
 
-@pytest.mark.parametrize(("argv", "expected"), [([], ()), (["--http", "--port", "9"], ("streamable-http",))])
-def test_runs_chosen_transport(monkeypatch: pytest.MonkeyPatch, argv: list[str], expected: tuple[str]) -> None:
+@pytest.mark.parametrize(
+    ("argv", "expected"), [([], ()), (["--http", "--port", "9"], ("streamable-http",))]
+)
+def test_runs_chosen_transport(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], expected: tuple[str]
+) -> None:
     monkeypatch.setenv("TANDA_TOKEN", "t")
     server = MagicMock()
     monkeypatch.setattr(cli, "build_server", lambda factory: (factory(), server)[1])
@@ -34,7 +38,9 @@ def test_runs_chosen_transport(monkeypatch: pytest.MonkeyPatch, argv: list[str],
     assert server.run.call_args.args == expected
 
 
-def test_warns_when_exposed(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_warns_when_exposed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setenv("TANDA_TOKEN", "t")
     monkeypatch.setattr(cli, "build_server", lambda _factory: MagicMock())
     cli.main(["--http", "--host", "0.0.0.0"])  # noqa: S104
@@ -44,6 +50,8 @@ def test_warns_when_exposed(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Capt
 def test_remote_mode_runs_stateless_http(monkeypatch: pytest.MonkeyPatch) -> None:
     server = MagicMock()
     monkeypatch.setattr(cli, "load_remote_settings", lambda: "settings")
-    monkeypatch.setattr(cli, "build_remote_server", lambda settings: server if settings == "settings" else None)
+    monkeypatch.setattr(
+        cli, "build_remote_server", lambda settings: server if settings == "settings" else None
+    )
     cli.main(["--remote", "--host", "0.0.0.0"])  # noqa: S104
     assert server.run.call_args.kwargs["stateless_http"] is True

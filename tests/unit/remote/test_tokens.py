@@ -7,7 +7,9 @@ SEALER = Sealer(b"k" * 32)
 
 
 def test_non_expiring_tanda_token_gets_an_hour() -> None:
-    issued = tokens.issue(SEALER, "c", ["tanda"], {"access": "t", "refresh": None, "expires_at": None}, None)
+    issued = tokens.issue(
+        SEALER, "c", ["tanda"], {"access": "t", "refresh": None, "expires_at": None}, None
+    )
     assert issued.expires_in == tokens.ACCESS_TTL
     access = tokens.read_access(SEALER, issued.access_token)
     assert access is not None

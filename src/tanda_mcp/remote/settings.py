@@ -40,7 +40,11 @@ def load_remote_settings(env: dict[str, str] | None = None) -> RemoteSettings:
     if missing:
         msg = f"remote mode needs {', '.join(missing)}"
         raise ConfigError(msg)
-    extra = {k: values[v] for k, v in (("tanda_url", "TANDA_URL"), ("scopes", "TANDA_SCOPES")) if values.get(v)}
+    extra = {
+        k: values[v]
+        for k, v in (("tanda_url", "TANDA_URL"), ("scopes", "TANDA_SCOPES"))
+        if values.get(v)
+    }
     check_scopes(extra.get("scopes", DEFAULT_SCOPES))
     return RemoteSettings(
         public_url=values["PUBLIC_URL"].rstrip("/"),

@@ -22,7 +22,9 @@ async def test_encodes_params_and_drops_none() -> None:
         seen.append(str(request.url))
         return httpx2.Response(200, json=[])
 
-    client = TandaClient(Settings("t", "https://x.test/api/v2"), transport=httpx2.MockTransport(handler))
+    client = TandaClient(
+        Settings("t", "https://x.test/api/v2"), transport=httpx2.MockTransport(handler)
+    )
     async with client:
         await client.get("/users", {"show_wages": True, "page": 2, "skip": None, "off": False})
     assert seen == ["https://x.test/api/v2/users?show_wages=true&page=2&off=false"]
@@ -39,7 +41,9 @@ async def test_network_failure_is_wrapped() -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
         raise httpx2.ConnectError("boom", request=request)
 
-    client = TandaClient(Settings("t", "https://x.test/api/v2"), transport=httpx2.MockTransport(handler))
+    client = TandaClient(
+        Settings("t", "https://x.test/api/v2"), transport=httpx2.MockTransport(handler)
+    )
     async with client:
         with pytest.raises(TandaError, match="Could not reach Tanda: ConnectError"):
             await client.get("users")

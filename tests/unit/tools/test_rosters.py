@@ -25,7 +25,9 @@ async def test_list_schedules_adds_names_and_filters_by_team(mcp_client: Client)
 
 
 async def test_list_schedules_without_names(mcp_client: Client) -> None:
-    rows = await call(mcp_client, "list_schedules", {**RANGE, "include_names": False, "show_costs": True})
+    rows = await call(
+        mcp_client, "list_schedules", {**RANGE, "include_names": False, "show_costs": True}
+    )
     assert "user_name" not in rows[0]
 
 
@@ -43,5 +45,7 @@ async def test_list_availability(mcp_client: Client) -> None:
 
 
 async def test_rejects_bad_dates(mcp_client: Client) -> None:
-    result = await mcp_client.call_tool("list_schedules", {"from_date": "March", "to_date": "2026-03-08"})
+    result = await mcp_client.call_tool(
+        "list_schedules", {"from_date": "March", "to_date": "2026-03-08"}
+    )
     assert result.is_error

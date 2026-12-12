@@ -6,7 +6,16 @@ from mcp_types import TextContent
 from pydantic import Field
 
 from tanda_mcp.privacy import qualification_view, user_view
-from tanda_mcp.tools.common import Ctx, DepartmentId, LocationId, RecordId, UserIds, fetch_json, get, reply
+from tanda_mcp.tools.common import (
+    Ctx,
+    DepartmentId,
+    LocationId,
+    RecordId,
+    UserIds,
+    fetch_json,
+    get,
+    reply,
+)
 
 Inactive = Annotated[bool, Field(description="Include archived (inactive) staff")]
 
@@ -24,13 +33,17 @@ async def list_users(  # noqa: PLR0913 - each argument is a Tanda filter
     show_inactive: Inactive = False,
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=100)] = 50,
-    show_wages: Annotated[bool, Field(description="Include pay rates (needs the cost scope)")] = False,
+    show_wages: Annotated[
+        bool, Field(description="Include pay rates (needs the cost scope)")
+    ] = False,
 ) -> TextContent:
-    """List staff: id, name, active, departments, employment dates and basis, contracted hours and award.
+    """List staff: id, name, departments, employment dates and basis, contracted hours, award.
 
     Contact, personal, bank, tax and other HR details are never returned.
     """
-    rows = await _users(ctx, location_id, department_id, page=page, page_size=page_size, show_inactive=show_inactive)
+    rows = await _users(
+        ctx, location_id, department_id, page=page, page_size=page_size, show_inactive=show_inactive
+    )
     return reply(user_view(rows, wages=show_wages))
 
 
@@ -55,12 +68,16 @@ async def list_staff_names(
 
 
 async def get_user_qualifications(ctx: Ctx, user_id: RecordId) -> TextContent:
-    """List the qualifications (licences, certificates) one staff member holds, with expiry dates."""
+    """List one staff member's qualifications (licences, certificates) with expiry dates."""
     record = await fetch_json(ctx, f"users/{user_id}")
-    return reply(qualification_view(record.get("qualifications") if isinstance(record, dict) else None))
+    return reply(
+        qualification_view(record.get("qualifications") if isinstance(record, dict) else None)
+    )
 
 
-async def _users(ctx: Ctx, location_id: int | None, department_id: int | None, **params: int | bool) -> list[Any]:
+async def _users(
+    ctx: Ctx, location_id: int | None, department_id: int | None, **params: int | bool
+) -> list[Any]:
     rows = await fetch_json(ctx, "users", {"location_id": location_id, **params})
     items = rows if isinstance(rows, list) else []
     if department_id is None:

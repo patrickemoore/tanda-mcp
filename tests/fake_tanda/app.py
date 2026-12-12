@@ -25,7 +25,11 @@ def _filter(rows: Any, request: Request) -> Any:
         rows = [r for r in rows if r.get("user_id", r.get("id")) in keep]
     if site := query.get("location_id"):
         teams = {d["id"] for d in data.DEPARTMENTS if d["location_id"] == int(site)}
-        rows = [r for r in rows if r.get("location_id") == int(site) or teams & set(r.get("department_ids", []))]
+        rows = [
+            r
+            for r in rows
+            if r.get("location_id") == int(site) or teams & set(r.get("department_ids", []))
+        ]
     if query.get("include_names") == "true":
         rows = [r | {"user_name": _name(r["user_id"])} if "user_id" in r else r for r in rows]
     return rows
@@ -68,5 +72,8 @@ def _lookup(path: str) -> Any:
 def create_app() -> Starlette:
     """Build the fake, mounted under /api/v2 like the real API."""
     return Starlette(
-        routes=[Route("/api/oauth/token", oauth.token, methods=["POST"]), Route("/api/v2/{path:path}", endpoint)]
+        routes=[
+            Route("/api/oauth/token", oauth.token, methods=["POST"]),
+            Route("/api/v2/{path:path}", endpoint),
+        ]
     )

@@ -19,16 +19,24 @@ async def test_list_shifts_by_team_with_names(mcp_client: Client) -> None:
 
 
 async def test_get_shift(mcp_client: Client) -> None:
-    assert (await call(mcp_client, "get_shift", {"shift_id": 700, "show_costs": True}))["date"] == "2026-03-02"
+    assert (await call(mcp_client, "get_shift", {"shift_id": 700, "show_costs": True}))[
+        "date"
+    ] == "2026-03-02"
 
 
 async def test_get_timesheets(mcp_client: Client) -> None:
-    rows = await call(mcp_client, "get_timesheets", {"day": "2026-03-02", "location_id": 100, "approved_only": True})
+    rows = await call(
+        mcp_client,
+        "get_timesheets",
+        {"day": "2026-03-02", "location_id": 100, "approved_only": True},
+    )
     assert rows[0]["status"] == "pending"
 
 
 async def test_get_timesheets_for_one_user(mcp_client: Client) -> None:
-    assert (await call(mcp_client, "get_timesheets", {"day": "2026-03-02", "user_id": 1}))["id"] == 60
+    assert (await call(mcp_client, "get_timesheets", {"day": "2026-03-02", "user_id": 1}))[
+        "id"
+    ] == 60
 
 
 async def test_get_timesheet(mcp_client: Client) -> None:

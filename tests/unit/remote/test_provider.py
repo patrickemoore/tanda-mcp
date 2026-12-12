@@ -14,7 +14,9 @@ from tests.fake_tanda.oauth import REFRESH, TOKEN
 from tests.unit.remote.helpers import SETTINGS
 
 pytestmark = pytest.mark.anyio
-PROVIDER = TandaProvider(Sealer(SETTINGS.seal_key), TandaOAuth(SETTINGS, httpx2.ASGITransport(app=create_app())))
+PROVIDER = TandaProvider(
+    Sealer(SETTINGS.seal_key), TandaOAuth(SETTINGS, httpx2.ASGITransport(app=create_app()))
+)
 EXPIRED = time.time() - 1
 
 

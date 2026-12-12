@@ -24,7 +24,9 @@ def test_loads_and_derives_callback() -> None:
 
 
 def test_optional_overrides() -> None:
-    settings = load_remote_settings(ENV | {"TANDA_URL": "https://eu.tanda.co", "TANDA_SCOPES": "me"})
+    settings = load_remote_settings(
+        ENV | {"TANDA_URL": "https://eu.tanda.co", "TANDA_SCOPES": "me"}
+    )
     assert (settings.tanda_url, settings.scopes) == ("https://eu.tanda.co", "me")
 
 

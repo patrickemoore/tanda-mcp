@@ -32,7 +32,11 @@ class TandaRefresh(RefreshToken):
 
 def grant_dict(grant: TandaGrant) -> dict[str, Any]:
     """Serialise a grant for sealing."""
-    return {"access": grant.access_token, "refresh": grant.refresh_token, "expires_at": grant.expires_at}
+    return {
+        "access": grant.access_token,
+        "refresh": grant.refresh_token,
+        "expires_at": grant.expires_at,
+    }
 
 
 def read_code(sealer: Sealer, code: str) -> TandaCode | None:
@@ -53,14 +57,20 @@ def read_refresh(sealer: Sealer, token: str) -> TandaRefresh | None:
     return TandaRefresh(token=token, **body) if body else None
 
 
-def issue(sealer: Sealer, client_id: str, scopes: list[str], grant: dict[str, Any], resource: str | None) -> OAuthToken:
+def issue(
+    sealer: Sealer, client_id: str, scopes: list[str], grant: dict[str, Any], resource: str | None
+) -> OAuthToken:
     """Mint an access token (at most an hour, or until Tanda's expires) and a refresh token."""
     ttl = ACCESS_TTL
     if grant.get("expires_at"):
         ttl = max(1, min(ttl, int(grant["expires_at"] - time.time())))
     common = {"client_id": client_id, "scopes": scopes, "resource": resource}
     access = sealer.seal(
-        "access", {**common, "tanda_token": grant["access"], "expires_at": int(time.time()) + ttl}, ttl
+        "access",
+        {**common, "tanda_token": grant["access"], "expires_at": int(time.time()) + ttl},
+        ttl,
     )
     refresh = sealer.seal("refresh", {**common, "grant": grant}, REFRESH_TTL)
-    return OAuthToken(access_token=access, expires_in=ttl, scope=" ".join(scopes), refresh_token=refresh)
+    return OAuthToken(
+        access_token=access, expires_in=ttl, scope=" ".join(scopes), refresh_token=refresh
+    )

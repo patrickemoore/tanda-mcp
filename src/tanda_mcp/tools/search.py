@@ -28,7 +28,10 @@ async def search(ctx: Ctx, query: Annotated[str, Field(min_length=1)]) -> dict[s
     return {"results": results}
 
 
-async def fetch(ctx: Ctx, id: Annotated[str, Field(description="An id from search")]) -> dict[str, Any]:  # noqa: A002
+async def fetch(
+    ctx: Ctx,
+    id: Annotated[str, Field(description="An id from search")],  # noqa: A002
+) -> dict[str, Any]:
     """Return the full record for an id returned by ``search``."""
     kind, _, raw = id.partition(":")
     if kind not in KINDS or not raw.isdigit():
@@ -38,4 +41,10 @@ async def fetch(ctx: Ctx, id: Annotated[str, Field(description="An id from searc
     record = user_view(record) if kind == "user" else scrub(record)
     url = f"{tanda(ctx).base_url}/{KINDS[kind]}/{raw}"
     title = str(record.get("name") or id)
-    return {"id": id, "title": title, "text": json.dumps(record), "url": url, "metadata": {"kind": kind}}
+    return {
+        "id": id,
+        "title": title,
+        "text": json.dumps(record),
+        "url": url,
+        "metadata": {"kind": kind},
+    }

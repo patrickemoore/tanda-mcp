@@ -37,10 +37,17 @@ def tanda(ctx: Ctx) -> TandaClient:
     return client.for_token(access.tanda_token) if isinstance(access, TandaAccessToken) else client
 
 
-def span(from_date: date, to_date: date, user_ids: list[int] | None, **extra: int | bool | None) -> Params:
+def span(
+    from_date: date, to_date: date, user_ids: list[int] | None, **extra: int | bool | None
+) -> Params:
     """Query for a date range, optional staff and extra options (``False`` options are left out)."""
     rest = {k: (None if v is False else v) for k, v in extra.items()}
-    return {"from": from_date.isoformat(), "to": to_date.isoformat(), "user_ids": ids(user_ids), **rest}
+    return {
+        "from": from_date.isoformat(),
+        "to": to_date.isoformat(),
+        "user_ids": ids(user_ids),
+        **rest,
+    }
 
 
 def ids(values: list[int] | None) -> str | None:
@@ -64,8 +71,13 @@ async def fetch_json(ctx: Ctx, path: str, params: Params | None = None) -> Any: 
 
 
 def reply(data: Any, *, clean: bool = True) -> TextContent:  # noqa: ANN401 - any JSON
-    """Hand JSON to the model as one compact text block, minus sensitive HR keys unless ``clean`` is off."""
-    return TextContent(type="text", text=json.dumps(scrub(data) if clean else data, separators=(",", ":")))
+    """Hand JSON to the model as one compact text block.
+
+    Sensitive HR keys are removed unless ``clean`` is off.
+    """
+    return TextContent(
+        type="text", text=json.dumps(scrub(data) if clean else data, separators=(",", ":"))
+    )
 
 
 async def get(ctx: Ctx, path: str, params: Params | None = None) -> TextContent:

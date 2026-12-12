@@ -21,5 +21,10 @@ async def token(request: Request) -> JSONResponse:
     )
     if not valid:
         return JSONResponse({"error": "invalid_grant"}, status_code=400)
-    body = {"access_token": TOKEN, "token_type": "bearer", "expires_in": 7200, "refresh_token": REFRESH}
+    body = {
+        "access_token": TOKEN,
+        "token_type": "bearer",
+        "expires_in": 7200,
+        "refresh_token": REFRESH,
+    }
     return JSONResponse(body | {"scope": "me", "created_at": 0, "user": ME["id"]})

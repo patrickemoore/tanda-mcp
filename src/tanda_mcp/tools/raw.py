@@ -12,12 +12,23 @@ from tanda_mcp.tools.common import Ctx, fetch_json, reply
 
 SAFE_PATH = re.compile(r"^[a-z0-9_]+(/[A-Za-z0-9_:-]+)*$")
 # Endpoints that exist to hold personal, onboarding or payroll details.
-BLOCKED = frozenset({"personal_details", "super_funds", "onboarding_forms", "organisation_questions", "user_contracts"})
+BLOCKED = frozenset(
+    {
+        "personal_details",
+        "super_funds",
+        "onboarding_forms",
+        "organisation_questions",
+        "user_contracts",
+    }
+)
+
+
+ApiPath = Annotated[str, Field(description="Path after /api/v2/, e.g. 'leave_types' or 'awards/1'")]
 
 
 async def get_endpoint(
     ctx: Ctx,
-    path: Annotated[str, Field(description="Path after /api/v2/, e.g. 'leave_types' or 'awards/1'")],
+    path: ApiPath,
     params: Annotated[dict[str, str] | None, Field(description="Query parameters")] = None,
 ) -> TextContent:
     """GET any Tanda API v2 endpoint not covered by another tool. Read-only.

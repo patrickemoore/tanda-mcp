@@ -27,6 +27,8 @@ def build_remote_server(
         validate_token_resource=False,
     )
     api = Settings(token="", base_url=f"{settings.tanda_url}/api/v2")
-    server = build_server(lambda: TandaClient(api, transport), auth_server_provider=provider, auth=auth)
+    server = build_server(
+        lambda: TandaClient(api, transport), auth_server_provider=provider, auth=auth
+    )
     server.custom_route("/oauth/tanda/callback", methods=["GET"])(make_callback(provider))
     return server

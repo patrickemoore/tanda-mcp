@@ -18,7 +18,9 @@ from tests.fake_tanda.oauth import CLIENT, CODE
 PUBLIC = "https://mcp.test"
 SETTINGS = RemoteSettings(PUBLIC, *CLIENT, seal_key=b"k" * 32, tanda_url="https://tanda.test")
 VERIFIER = "v" * 64
-CHALLENGE = base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest()).rstrip(b"=").decode()
+CHALLENGE = (
+    base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest()).rstrip(b"=").decode()
+)
 REDIRECT = "https://client.test/callback"
 
 
@@ -33,7 +35,11 @@ def remote_client() -> Iterator[TestClient]:
 
 def register(client: TestClient) -> str:
     """Dynamic client registration; returns the client id."""
-    body = {"redirect_uris": [REDIRECT], "token_endpoint_auth_method": "none", "client_name": "test"}
+    body = {
+        "redirect_uris": [REDIRECT],
+        "token_endpoint_auth_method": "none",
+        "client_name": "test",
+    }
     response = client.post("/register", json=body)
     assert response.status_code == 201, response.text
     return str(response.json()["client_id"])
@@ -41,7 +47,12 @@ def register(client: TestClient) -> str:
 
 def authorize(client: TestClient, client_id: str) -> str:
     """Start sign-in; returns the URL the user is sent to at Tanda."""
-    query = {"response_type": "code", "client_id": client_id, "redirect_uri": REDIRECT, "state": "s1"}
+    query = {
+        "response_type": "code",
+        "client_id": client_id,
+        "redirect_uri": REDIRECT,
+        "state": "s1",
+    }
     query |= {"code_challenge": CHALLENGE, "code_challenge_method": "S256"}
     response = client.get("/authorize", params=query)
     assert response.status_code == 302, response.text
@@ -68,6 +79,11 @@ def sign_in(client: TestClient) -> tuple[str, dict[str, Any]]:
 
 def call_tool(client: TestClient, token: str, name: str) -> httpx2.Response:
     """Call one tool over streamable HTTP with a bearer token."""
-    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": {}}}
+    body = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": {}},
+    }
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json, text/event-stream"}
     return client.post("/mcp", json=body, headers=headers | {"MCP-Protocol-Version": "2025-06-18"})

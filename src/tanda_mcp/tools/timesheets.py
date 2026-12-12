@@ -26,10 +26,18 @@ async def get_timesheets(  # noqa: PLR0913 - each argument is a Tanda filter
     path = f"timesheets/for/{user_id}/on/{day}" if user_id else f"timesheets/on/{day}"
     flags = {"approved_only": approved_only or None, "show_costs": show_costs or None}
     return await get(
-        ctx, path, {"include_names": True, "report_location_id": None if user_id else location_id, **flags}
+        ctx,
+        path,
+        {"include_names": True, "report_location_id": None if user_id else location_id, **flags},
     )
 
 
-async def get_timesheet(ctx: Ctx, timesheet_id: RecordId, show_costs: CostFlag = False) -> TextContent:  # noqa: FBT002
+async def get_timesheet(
+    ctx: Ctx,
+    timesheet_id: RecordId,
+    show_costs: CostFlag = False,  # noqa: FBT002
+) -> TextContent:
     """Return one timesheet by id, with its shifts."""
-    return await get(ctx, f"timesheets/{timesheet_id}", {"include_names": True, "show_costs": show_costs or None})
+    return await get(
+        ctx, f"timesheets/{timesheet_id}", {"include_names": True, "show_costs": show_costs or None}
+    )

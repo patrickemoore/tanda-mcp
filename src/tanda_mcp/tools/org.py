@@ -5,7 +5,17 @@ from typing import Annotated, Literal
 from mcp_types import TextContent
 from pydantic import Field
 
-from tanda_mcp.tools.common import Ctx, Day, DepartmentId, From, LocationId, To, fetch_json, get, reply
+from tanda_mcp.tools.common import (
+    Ctx,
+    Day,
+    DepartmentId,
+    From,
+    LocationId,
+    To,
+    fetch_json,
+    get,
+    reply,
+)
 
 
 async def list_departments(ctx: Ctx, location_id: LocationId = None) -> TextContent:
@@ -25,13 +35,17 @@ async def list_qualifications(ctx: Ctx) -> TextContent:
 
 async def list_custom_events(ctx: Ctx, from_date: From, to_date: To) -> TextContent:
     """List custom calendar events (public holidays, promotions) between two dates."""
-    return await get(ctx, "custom_events", {"from": from_date.isoformat(), "to": to_date.isoformat()})
+    return await get(
+        ctx, "custom_events", {"from": from_date.isoformat(), "to": to_date.isoformat()}
+    )
 
 
 async def get_sales_targets(
     ctx: Ctx,
     day: Day,
-    period: Annotated[Literal["day", "week"], Field(description="Target for that day or its week")] = "week",
+    period: Annotated[
+        Literal["day", "week"], Field(description="Target for that day or its week")
+    ] = "week",
     location_id: LocationId = None,
     department_id: DepartmentId = None,
 ) -> TextContent:

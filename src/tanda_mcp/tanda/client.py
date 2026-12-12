@@ -16,7 +16,9 @@ USER_AGENT = "tanda-mcp (+https://github.com/patrickemoore/tanda-mcp)"
 class TandaClient:
     """Read-only Tanda API client bound to one token."""
 
-    def __init__(self, settings: Settings, transport: httpx2.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: Settings, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> None:
         """Create the underlying HTTP client; ``transport`` is for tests."""
         self.base_url = settings.base_url
         self._token = settings.token

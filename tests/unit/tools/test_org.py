@@ -30,7 +30,9 @@ async def test_departments_by_location(mcp_client: Client) -> None:
 
 
 async def test_custom_events(mcp_client: Client) -> None:
-    rows = await call(mcp_client, "list_custom_events", {"from_date": "2026-03-01", "to_date": "2026-03-31"})
+    rows = await call(
+        mcp_client, "list_custom_events", {"from_date": "2026-03-01", "to_date": "2026-03-31"}
+    )
     assert rows[0]["name"] == "Public holiday"
 
 

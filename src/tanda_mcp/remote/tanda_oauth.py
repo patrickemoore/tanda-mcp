@@ -22,7 +22,9 @@ class TandaGrant:
 class TandaOAuth:
     """Builds Tanda sign-in URLs and swaps codes for tokens."""
 
-    def __init__(self, settings: RemoteSettings, transport: httpx2.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: RemoteSettings, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> None:
         """``transport`` is for tests."""
         self._settings = settings
         self._transport = transport
@@ -49,7 +51,12 @@ class TandaOAuth:
 
     async def _token(self, form: dict[str, str]) -> TandaGrant:
         s = self._settings
-        body = {**form, "client_id": s.client_id, "client_secret": s.client_secret, "redirect_uri": s.callback_url}
+        body = {
+            **form,
+            "client_id": s.client_id,
+            "client_secret": s.client_secret,
+            "redirect_uri": s.callback_url,
+        }
         async with httpx2.AsyncClient(transport=self._transport, timeout=30.0) as http:
             response = await http.post(f"{s.tanda_url}/api/oauth/token", data=body)
         if response.is_error:

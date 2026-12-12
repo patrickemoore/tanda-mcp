@@ -36,12 +36,16 @@ class TandaProvider:
         body = self.sealer.open("client", client_id)
         return OAuthClientInformationFull(client_id=client_id, **body) if body else None
 
-    async def authorize(self, client: OAuthClientInformationFull, params: AuthorizationParams) -> str:
+    async def authorize(
+        self, client: OAuthClientInformationFull, params: AuthorizationParams
+    ) -> str:
         """Send the user to Tanda, carrying the client's request in the state."""
         pending = params.model_dump(mode="json") | {"client_id": client.client_id}
         return self.tanda.authorize_url(self.sealer.seal("state", pending, STATE_TTL))
 
-    async def load_authorization_code(self, client: OAuthClientInformationFull, code: str) -> tokens.TandaCode | None:
+    async def load_authorization_code(
+        self, client: OAuthClientInformationFull, code: str
+    ) -> tokens.TandaCode | None:
         """Open a code minted by the Tanda callback."""
         found = tokens.read_code(self.sealer, code)
         return found if found and found.client_id == client.client_id else None
@@ -51,20 +55,29 @@ class TandaProvider:
     ) -> OAuthToken:
         """Issue tokens wrapping the Tanda grant."""
         code = authorization_code
-        return tokens.issue(self.sealer, str(client.client_id), code.scopes, code.grant, code.resource)
+        return tokens.issue(
+            self.sealer, str(client.client_id), code.scopes, code.grant, code.resource
+        )
 
-    async def load_refresh_token(self, client: OAuthClientInformationFull, token: str) -> tokens.TandaRefresh | None:
+    async def load_refresh_token(
+        self, client: OAuthClientInformationFull, token: str
+    ) -> tokens.TandaRefresh | None:
         """Open a refresh token for this client."""
         found = tokens.read_refresh(self.sealer, token)
         return found if found and found.client_id == client.client_id else None
 
     async def exchange_refresh_token(
-        self, client: OAuthClientInformationFull, refresh_token: tokens.TandaRefresh, scopes: list[str]
+        self,
+        client: OAuthClientInformationFull,
+        refresh_token: tokens.TandaRefresh,
+        scopes: list[str],
     ) -> OAuthToken:
         """Rotate tokens, refreshing upstream first if Tanda's token has expired."""
         grant = await self._fresh(refresh_token.grant)
         chosen = scopes or refresh_token.scopes
-        return tokens.issue(self.sealer, str(client.client_id), chosen, grant, refresh_token.resource)
+        return tokens.issue(
+            self.sealer, str(client.client_id), chosen, grant, refresh_token.resource
+        )
 
     async def load_access_token(self, token: str) -> tokens.TandaAccessToken | None:
         """Open an access token presented to /mcp."""

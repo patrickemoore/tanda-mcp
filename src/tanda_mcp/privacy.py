@@ -11,42 +11,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from tanda_mcp.config import ConfigError
+from tanda_mcp.fields import (
+    QUALIFICATION_FIELDS,
+    SENSITIVE,
+    SENSITIVE_PREFIXES,
+    USER_FIELDS,
+    WAGE_FIELDS,
+)
 
-USER_FIELDS = frozenset(
-    {
-        "id",
-        "name",
-        "active",
-        "department_ids",
-        "report_department_id",
-        "managed_department_ids",
-        "employee_id",
-        "employment_start_date",
-        "employment_end_date",
-        "time_zone",
-        "platform_role_ids",
-    }
-) | {"employment_basis", "contracted_weekly_hours", "award_template_organisation_id", "award_tag_ids"}  # costing
-WAGE_FIELDS = frozenset({"hourly_rate", "salary"})
-QUALIFICATION_FIELDS = frozenset(
-    {"id", "qualification_id", "enabled", "state_of_completion", "expires", "in_training", "attained"}
-)
-SENSITIVE = frozenset(
-    {
-        "passcode",
-        "date_of_birth",
-        "address",
-        "emergency_contacts",
-        "ssn",
-        "kiwi_saver",
-        "answered_questions",
-        "custom_fields",
-        "license_number",
-        "platform",
-        "platform_records",
-    }
-)
-SENSITIVE_PREFIXES = ("bank_", "tax_", "super_fund", "visa", "onboarding")
 FORBIDDEN_SCOPES = frozenset({"financial", "personal"})
 
 
@@ -75,7 +47,10 @@ def user_fields(env: Mapping[str, str] | None = None) -> frozenset[str]:
 
 
 def user_view(record: Any, *, wages: bool = False) -> Any:  # noqa: ANN401 - any JSON
-    """Keep allowed fields of a user record (or list); lift only employment_basis out of tax_declaration."""
+    """Keep allowed fields of a user record (or list).
+
+    Only ``employment_basis`` is lifted out of ``tax_declaration``.
+    """
     if not isinstance(record, Mapping):
         return [user_view(r, wages=wages) for r in record] if isinstance(record, list) else record
     allowed = user_fields() | (WAGE_FIELDS if wages else frozenset())
@@ -89,11 +64,16 @@ def user_view(record: Any, *, wages: bool = False) -> Any:  # noqa: ANN401 - any
 def qualification_view(rows: Any) -> list[dict[str, Any]]:  # noqa: ANN401 - any JSON
     """Keep what a qualification is and when it expires; drop licence numbers and scans."""
     items = rows if isinstance(rows, list) else []
-    return [{k: v for k, v in r.items() if k in QUALIFICATION_FIELDS} for r in items if isinstance(r, Mapping)]
+    return [
+        {k: v for k, v in r.items() if k in QUALIFICATION_FIELDS}
+        for r in items
+        if isinstance(r, Mapping)
+    ]
 
 
 def check_scopes(scopes: str) -> None:
     """Refuse scope sets that would let Tanda send bank, tax or personal details."""
     if bad := sorted(FORBIDDEN_SCOPES & set(scopes.split())):
-        msg = f"TANDA_SCOPES may not include {', '.join(bad)}: these return bank, tax and personal details"
+        names = ", ".join(bad)
+        msg = f"TANDA_SCOPES may not include {names}: these return bank, tax and personal details"
         raise ConfigError(msg)

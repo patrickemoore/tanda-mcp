@@ -8,7 +8,9 @@ from mcp_types import ToolAnnotations
 
 from tanda_mcp.tools import leave, org, people, raw, rosters, search, shifts, timesheets
 
-READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True)
+READ_ONLY = ToolAnnotations(
+    read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True
+)
 
 TOOLS: tuple[Callable[..., Any], ...] = (
     people.who_am_i,

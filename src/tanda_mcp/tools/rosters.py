@@ -39,9 +39,8 @@ async def list_schedules(  # noqa: PLR0913 - each argument is a Tanda filter
     show_costs: CostFlag = False,
 ) -> TextContent:
     """List scheduled (rostered) shifts between two dates, at most 7 days apart (Tanda's limit)."""
-    params = span(
-        from_date, to_date, user_ids, location_id=location_id, include_names=include_names, show_costs=show_costs
-    )
+    opts = {"include_names": include_names, "show_costs": show_costs}
+    params = span(from_date, to_date, user_ids, location_id=location_id, **opts)
     return reply(in_department(await fetch_json(ctx, "schedules", params), department_id))
 
 
@@ -50,7 +49,9 @@ async def get_schedule(ctx: Ctx, schedule_id: RecordId, include_names: Names = T
     return await get(ctx, f"schedules/{schedule_id}", {"include_names": include_names})
 
 
-async def list_availability(ctx: Ctx, from_date: From, to_date: To, user_ids: UserIds = None) -> TextContent:
+async def list_availability(
+    ctx: Ctx, from_date: From, to_date: To, user_ids: UserIds = None
+) -> TextContent:
     """Return each staff member's day-by-day available hours (Tanda's effective availability).
 
     Without ``user_ids`` Tanda caps the range at 31 days.

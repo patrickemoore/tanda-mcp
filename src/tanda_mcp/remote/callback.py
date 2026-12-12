@@ -36,8 +36,16 @@ def make_callback(provider: TandaProvider) -> Handler:
     return callback
 
 
-def _seal_code(provider: TandaProvider, pending: dict[str, object], grant: dict[str, object]) -> str:
-    keep = ("client_id", "code_challenge", "redirect_uri", "redirect_uri_provided_explicitly", "resource")
+def _seal_code(
+    provider: TandaProvider, pending: dict[str, object], grant: dict[str, object]
+) -> str:
+    keep = (
+        "client_id",
+        "code_challenge",
+        "redirect_uri",
+        "redirect_uri_provided_explicitly",
+        "resource",
+    )
     body = {k: pending[k] for k in keep} | {"scopes": pending.get("scopes") or [], "grant": grant}
     body["expires_at"] = time.time() + tokens.CODE_TTL
     return provider.sealer.seal("code", body, tokens.CODE_TTL)
