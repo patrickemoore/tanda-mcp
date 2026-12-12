@@ -4,8 +4,9 @@ What changed for users in each release. Release notes come from this file.
 
 ## Unreleased
 
-- Container images now install dependencies from the lock file with hashes and pin their base
-  images by digest.
+- HTTP modes answer `GET /health` without calling Tanda, and `--port` defaults to `$PORT`.
+- The container image runs Python 3.12 on Debian trixie as a non-root user, installs exactly the
+  locked dependencies, pins its base images by digest and listens on port 8080 by default.
 - Docs: a disclaimer ([docs/disclaimer.md](docs/disclaimer.md)) and a cost breakdown for remote
   mode ([docs/cost.md](docs/cost.md)).
 

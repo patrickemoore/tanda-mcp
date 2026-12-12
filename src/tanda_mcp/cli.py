@@ -1,6 +1,7 @@
 """Command line entry point: ``tanda-mcp``."""
 
 import argparse
+import os
 import sys
 from collections.abc import Sequence
 
@@ -29,7 +30,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--http", action="store_true", help="serve streamable HTTP instead of stdio"
     )
     parser.add_argument("--host", default="127.0.0.1", help="HTTP bind address (default 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8000, help="HTTP port (default 8000)")
+    port = int(os.environ.get("PORT", "8000"))
+    parser.add_argument("--port", type=int, default=port, help="HTTP port (default $PORT or 8000)")
     parser.add_argument(
         "--remote",
         action="store_true",

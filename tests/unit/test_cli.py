@@ -7,9 +7,15 @@ import pytest
 from tanda_mcp import cli
 
 
-def test_defaults_to_stdio_on_localhost() -> None:
+def test_defaults_to_stdio_on_localhost(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PORT", raising=False)
     args = cli.parse_args([])
     assert (args.http, args.host, args.port) == (False, "127.0.0.1", 8000)
+
+
+def test_port_defaults_to_the_port_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PORT", "8080")
+    assert cli.parse_args(["--http"]).port == 8080
 
 
 def test_exits_when_user_fields_name_hr_data(monkeypatch: pytest.MonkeyPatch) -> None:

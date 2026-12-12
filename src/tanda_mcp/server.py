@@ -6,6 +6,8 @@ from importlib.metadata import version
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse, Response
 
 from tanda_mcp.tanda import TandaClient
 from tanda_mcp.tools import register_all
@@ -35,7 +37,13 @@ def build_server(make_client: ClientFactory, **auth: Any) -> MCPServer[TandaClie
         **auth,
     )
     register_all(server)
+    server.custom_route("/health", methods=["GET"])(health)
     return server
+
+
+async def health(_: Request) -> Response:
+    """Answer uptime checks and smoke tests without calling Tanda."""
+    return PlainTextResponse("ok")
 
 
 def _lifespan(
