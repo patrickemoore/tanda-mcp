@@ -1,30 +1,54 @@
-# tanda-mcp
+# Tanda MCP
 
 <!-- mcp-name: io.github.patrickemoore/tanda-mcp -->
 
+[![CI](https://github.com/patrickemoore/tanda-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/patrickemoore/tanda-mcp/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/patrickemoore/tanda-mcp/graph/badge.svg)](https://codecov.io/gh/patrickemoore/tanda-mcp)
+[![Licence](https://img.shields.io/github/license/patrickemoore/tanda-mcp)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/patrickemoore/tanda-mcp)](https://github.com/patrickemoore/tanda-mcp/releases)
+
 An [MCP](https://modelcontextprotocol.io) server that lets Claude (or any MCP client) read your
-[Tanda](https://www.tanda.co) workforce data: staff, rosters, timesheets, leave and clock-ins.
-
-It runs on your own machine with your own Tanda API token. It only ever sends `GET` requests, so it
-cannot change anything in Tanda. There is no hosted service in the middle.
-
-> **Status: 0.2.0, early.** Everything is tested against a fake Tanda API in CI and checked against
-> Tanda's published API spec, but it has not yet been run against a real Tanda account. What has
-> and hasn't been checked is in [docs/verification.md](docs/verification.md).
+[Tanda](https://www.tanda.co) workforce data: staff, rosters, timesheets, leave and clock-ins. It
+runs on your own machine with your own Tanda API token and only ever sends `GET` requests.
 
 <p align="center"><img src="docs/architecture.svg" alt="MCP client talks to tanda-mcp on your computer over stdio; tanda-mcp sends HTTPS GET requests to the Tanda API using your TANDA_TOKEN" width="760"></p>
 
-## What you can ask
+## What it does
 
-- "Who's rostered in the kitchen next week?"
-- "Compare scheduled and worked hours for Jordan in March."
-- "Who has more than 80 hours of annual leave banked?"
-- "Who is available to work on Saturday?"
+Ask things like "Who's rostered in the kitchen next week?", "Compare scheduled and worked hours
+for Jordan in March" or "Who has more than 80 hours of annual leave banked?". Every tool is
+read-only; parameters and Tanda scopes are in [docs/tools.md](docs/tools.md).
 
-There are 25 read-only tools covering staff, departments, locations, qualifications, rosters,
-schedules, availability, shifts, timesheets, clock-ins, leave, sales targets and calendar events,
-plus `search`/`fetch` and `get_endpoint` (any other v2 `GET` endpoint). Details in
-[docs/tools.md](docs/tools.md).
+| Tool | Returns | Read-only |
+| --- | --- | --- |
+| `who_am_i` | Return the Tanda user and organisation the token belongs to. | yes |
+| `list_users` | List staff: id, name, active, departments and employment dates. | yes |
+| `get_user` | Return one staff member by Tanda user id (same fields as `list_users`). | yes |
+| `list_staff_names` | Map Tanda user ids to names, to label user_ids in shifts, leave or clock-ins. | yes |
+| `get_user_qualifications` | List one staff member's qualifications (licences, certificates) with expiry dates. | yes |
+| `list_departments` | List departments (teams) with their location and staff ids. | yes |
+| `list_locations` | List locations (sites) in the organisation, with their addresses. | yes |
+| `list_qualifications` | List qualification types (licences, certificates) defined in Tanda. | yes |
+| `list_custom_events` | List custom calendar events (public holidays, promotions) between two dates. | yes |
+| `get_sales_targets` | Return roster sales targets (expected demand) for a day or week. | yes |
+| `get_roster` | Return the roster (week of schedules) that contains `day`. | yes |
+| `list_schedules` | List scheduled (rostered) shifts between two dates, at most 7 days apart (Tanda's limit). | yes |
+| `get_schedule` | Return one scheduled shift by id. | yes |
+| `list_availability` | Return each staff member's day-by-day available hours (Tanda's effective availability). | yes |
+| `list_shifts` | List worked shifts (actual start, finish and breaks) between two dates. | yes |
+| `get_shift` | Return one worked shift by id, with names. | yes |
+| `list_clockins` | List raw clock in, clock out and break events for one user or one time clock. | yes |
+| `get_timesheets` | Return timesheets for the pay period containing `day`, with names. | yes |
+| `get_timesheet` | Return one timesheet by id, with its shifts. | yes |
+| `list_leave` | List leave requests overlapping two dates. | yes |
+| `get_leave_request` | Return one leave request by id. | yes |
+| `list_leave_balances` | Return accrued leave balances per leave type for the given staff. | yes |
+| `search` | Find staff, departments and locations whose name contains `query`. | yes |
+| `fetch` | Return the full record for an id returned by `search`. | yes |
+| `get_endpoint` | GET any Tanda API v2 endpoint not covered by another tool. | yes |
+
+Status: 0.2.0. Tested against a fake Tanda API and Tanda's published spec, not yet against a real
+account ([docs/verification.md](docs/verification.md)).
 
 ## Setup
 
@@ -79,18 +103,20 @@ The server is listed in the [MCP Registry](https://registry.modelcontextprotocol
   unless you want pay rates visible.
 - `--http` mode has no authentication of its own: keep it on localhost.
 
-More in [docs/security.md](docs/security.md).
+## Documentation
 
-## Development
+[Setup for other clients](docs/setup.md), [remote mode](docs/remote.md),
+[deploying to Cloud Run](docs/deploy.md), [cost](docs/cost.md), [security](docs/security.md),
+[design decisions](docs/decisions.md), [roadmap](docs/roadmap.md) and
+[contributing](CONTRIBUTING.md).
 
-```sh
-uv sync
-uv run pytest            # unit + end-to-end tests against a fake Tanda API
-```
+## Disclaimer
 
-CI runs strict lint, types, size limits, dead-code and dependency checks, and tests on Linux,
-macOS and Windows. See [docs/decisions.md](docs/decisions.md) for why things are the way they are.
+Tanda MCP is an unofficial, personal project, not affiliated with or endorsed by Tanda. It comes
+with no warranty, and you are responsible for using it within Tanda's terms and the law. It passes
+your staff's personal data to the AI client you connect, so you may be the data controller for it.
+Details in [docs/disclaimer.md](docs/disclaimer.md).
 
 ## Licence
 
-Apache-2.0. Not affiliated with or endorsed by Tanda.
+Apache-2.0, see [LICENSE](LICENSE).
