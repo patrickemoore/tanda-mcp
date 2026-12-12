@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Tanda MCP"
+type: software
+authors:
+  - family-names: Moore
+    given-names: Patrick
+version: 0.2.0
+date-released: 2026-12-09
+license: Apache-2.0
+repository-code: "https://github.com/patrickemoore/tanda-mcp"
+abstract: "Read-only MCP server for the Tanda workforce API (rosters, timesheets, leave, staff)."
+keywords:
+  - mcp
+  - tanda
+  - workforce

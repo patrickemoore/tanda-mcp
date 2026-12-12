@@ -3,19 +3,18 @@
 `infra/` is an OpenTofu configuration that runs `tanda-mcp --remote` on Cloud Run with a hard
 spending cap. It is meant for one organisation, in a Google Cloud project used only for this.
 
-It has passed `tofu validate` and tflint but has **not yet been applied to a real Google Cloud
-project**. It pulls the image the release publishes to GHCR.
+It pulls the image the release publishes to GHCR. The maintainer's own instance has run from this
+configuration since 0.1.1.
 
 ## What it creates
 
-| Resource | Why | Expected cost |
-| --- | --- | --- |
-| Cloud Run service, 0–1 instances, 512 MiB | the MCP server | free tier (2M requests/month) |
-| Artifact Registry remote repo for `ghcr.io` | Cloud Run can't pull from GHCR directly | free tier (0.5 GB), keeps 2 versions |
-| Secret Manager: Tanda client secret, sealing key | secrets out of env files | free tier (6 versions) |
-| Budget → Pub/Sub → `billing-killswitch` function | hard stop at `budget_amount` (default 1, in `budget_currency`) | free tier |
+- A Cloud Run service (0–1 instances, 512 MiB) running the MCP server.
+- An Artifact Registry remote repository for `ghcr.io`, since Cloud Run can't pull from GHCR.
+- Secret Manager entries for the Tanda client secret and the token sealing key.
+- A budget, a Pub/Sub topic and the `billing-killswitch` function that detaches billing.
 
-Target: USD 0 a month. Use `us-central1`, `us-east1` or `us-west1` for Cloud Run's always-free tier.
+Expected cost is USD 0 a month in `us-central1`, `us-east1` or `us-west1`; the breakdown and the
+free-tier limits it relies on are in [cost.md](cost.md).
 
 ## Steps (about 10 minutes the first time)
 
