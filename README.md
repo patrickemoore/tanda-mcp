@@ -22,7 +22,7 @@ read-only; parameters and Tanda scopes are in [docs/tools.md](docs/tools.md).
 | Tool | Returns | Read-only |
 | --- | --- | --- |
 | `who_am_i` | Return the Tanda user and organisation the token belongs to. | yes |
-| `list_users` | List staff: id, name, active, departments and employment dates. | yes |
+| `list_users` | List staff: id, name, departments, employment dates and basis, contracted hours, award. | yes |
 | `get_user` | Return one staff member by Tanda user id (same fields as `list_users`). | yes |
 | `list_staff_names` | Map Tanda user ids to names, to label user_ids in shifts, leave or clock-ins. | yes |
 | `get_user_qualifications` | List one staff member's qualifications (licences, certificates) with expiry dates. | yes |

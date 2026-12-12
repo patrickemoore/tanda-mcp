@@ -4,6 +4,8 @@ What changed for users in each release. Release notes come from this file.
 
 ## Unreleased
 
+- Staff records keep what roster and timesheet costing needs: employment basis (lifted from the
+  tax declaration, whose other details stay hidden), contracted weekly hours and award ids.
 - HTTP modes answer `GET /health` without calling Tanda, and `--port` defaults to `$PORT`.
 - The container image runs Python 3.12 on Debian trixie as a non-root user, installs exactly the
   locked dependencies, pins its base images by digest and listens on port 8080 by default.
