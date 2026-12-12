@@ -7,8 +7,10 @@ trap 'docker logs smoke; docker rm -f smoke >/dev/null' EXIT
 body='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}'
 for _ in $(seq 1 30); do
   if out=$(curl -sf -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' \
-      -H 'Accept: application/json, text/event-stream' -d "$body"); then
-    echo "$out" | grep -q '"tanda-mcp"' && { echo "container OK"; exit 0; }
+    -H 'Accept: application/json, text/event-stream' -d "$body"); then
+    echo "$out" | grep -q '"tanda-mcp"' && {
+      echo "container OK"; exit 0
+    }
   fi
   sleep 1
 done

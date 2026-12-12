@@ -2,16 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request:
-  workflow_call:
+    branches: ["**"]
+    tags: ["v*"]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -28,12 +27,19 @@ jobs:
       - run: uv run python scripts/check_size.py
       - run: uv run vulture
       - run: uv run deptry .
+      - run: uv run actionlint
+      - run: uv run shellcheck scripts/*.sh
+      - run: uv run shfmt -i 2 -ci -d scripts/
+      - run: uvx --from cffconvert==2.0.0 cffconvert --validate
       - name: Diagram is up to date
         run: uv run python docs/architecture.py && git diff --exit-code docs/architecture.svg
       - name: Commit policy
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bash scripts/check_commits.sh "$BASE" HEAD
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then base="$BEFORE"
+          else base=$(git merge-base origin/main HEAD); fi
+          bash scripts/check_commits.sh "$base" HEAD
 
   test:
     strategy:
@@ -42,13 +48,34 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.12", "3.14"]
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
-      - run: uv run pytest --cov --cov-report=term-missing
+      - run: uv run pytest -m "not e2e" --cov --cov-report=term-missing --cov-report=xml
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage.xml
+          use_oidc: true
+          fail_ci_if_error: false
+
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest -m e2e
 
   infra:
     runs-on: ubuntu-latest
@@ -60,7 +87,18 @@ jobs:
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
       - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
       - run: tofu fmt -check -recursive
-      - run: tofu init -backend=false -input=false
+      - name: Init from the committed lock file
+        run: |
+          if [[ -f .terraform.lock.hcl ]]; then
+            tofu init -backend=false -input=false -lockfile=readonly
+          else
+            # Sessions can't reach the provider registry: print a lock to commit, then fail.
+            tofu init -backend=false -input=false
+            tofu providers lock -platform=linux_amd64 -platform=darwin_arm64 -platform=windows_amd64
+            echo "Commit this as infra/.terraform.lock.hcl (base64):"
+            base64 -w0 .terraform.lock.hcl && echo
+            exit 1
+          fi
       - run: tofu validate
       - run: tflint --init && tflint
 
@@ -78,6 +116,15 @@ jobs:
             | TANDA_TOKEN=x timeout 120 uv run --directory /tmp/ext --frozen --no-dev python -m tanda_mcp \
             | grep -q '"tanda-mcp"'
 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv build
+      - run: uv run twine check --strict dist/*
+
   container:
     runs-on: ubuntu-latest
     steps:
@@ -90,3 +137,150 @@ jobs:
           tags: tanda-mcp:ci
       - name: Smoke test
         run: bash scripts/smoke_container.sh tanda-mcp:ci
+
+  checks:
+    needs: [quality, test, e2e, infra, bundle, package, container]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All checks passed"
+
+  dependabot-land:
+    name: Land Dependabot minor and patch
+    needs: checks
+    if: github.actor == 'dependabot[bot]' && contains(github.ref_name, 'minor-and-patch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fast-forward main
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q origin "$GITHUB_SHA" main
+          git push origin "${GITHUB_SHA}:refs/heads/main" || echo "main moved; Dependabot will rebase"
+
+  # Publishing runs only for a v* tag, which Patrick creates by publishing a GitHub release.
+  build:
+    needs: checks
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Tag matches package, server.json and CITATION.cff versions
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          test "$(uv version --short)" = "$tag"
+          test "$(jq -r .version server.json)" = "$tag"
+          test "$(jq -r '.packages[0].version' server.json)" = "$tag"
+          grep -qx "version: $tag" CITATION.cff
+      - run: uv build
+      - run: uvx twine==7.0.0 check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+      - run: bash scripts/build_mcpb.sh && mkdir bundle && mv dist/tanda-mcp.mcpb bundle/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: bundle/
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" tanda-mcp.mcpb --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" tanda-mcp.mcpb --generate-notes
+          fi
+
+  image:
+    needs: checks
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
+      - name: Prune untagged images
+        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: tanda-mcp
+          package-type: container
+          delete-only-untagged-versions: true
+          min-versions-to-keep: 0
+
+  mcp-registry:
+    needs: [pypi, github-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PUBLISHER: v1.8.23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+      - name: Add the desktop extension to server.json
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/tanda-mcp.mcpb"
+          sha=$(sha256sum tanda-mcp.mcpb | cut -d' ' -f1)
+          jq --arg url "$url" --arg sha "$sha" --arg v "${GITHUB_REF_NAME#v}" \
+            '.packages += [{registryType: "mcpb", identifier: $url, version: $v, fileSha256: $sha, transport: {type: "stdio"}}]' \
+            server.json > server.tmp && mv server.tmp server.json
+      - name: Install mcp-publisher
+        run: |
+          curl --fail --silent --show-error -L \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER}/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+      - name: Wait for PyPI to serve the release
+        run: |
+          for _ in $(seq 1 30); do
+            curl -sf "https://pypi.org/pypi/tanda-mcp/${GITHUB_REF_NAME#v}/json" >/dev/null && exit 0
+            sleep 10
+          done
+          exit 1
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

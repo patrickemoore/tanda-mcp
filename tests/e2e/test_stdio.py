@@ -14,6 +14,7 @@ from mcp import Client, StdioServerParameters
 from tests.conftest import call
 from tests.fake_tanda import TOKEN
 
+pytestmark = pytest.mark.e2e
 ROOT = Path(__file__).resolve().parents[2]
 
 
